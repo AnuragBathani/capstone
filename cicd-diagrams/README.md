@@ -89,12 +89,22 @@ ArgoCD performs cluster reconciliation; CI does not run `kubectl`.
 
 Failed PR code is treated as data and is never executed by the investigator.
 
+## Visual style
+
+All PNGs use a plain white canvas and white section backgrounds. Rounded nodes are color-coded by responsibility, and every diagram has a bold top-left title with a matching accent line.
+
 ## Editing and regenerating
 
-Each `.mmd` file is a standalone Mermaid diagram. After editing, render it with Mermaid CLI; for example:
+Each `.mmd` file is a standalone Mermaid diagram. The shared [`theme.css`](theme.css) controls the white background, rounded nodes, borders, and arrows. After editing, regenerate the complete styled set with:
 
 ```bash
-mmdc -i cicd-diagrams/01-master-architecture.mmd \
-  -o cicd-diagrams/01-master-architecture.png \
-  -b white -s 2
+python3 cicd-diagrams/render_diagrams.py
 ```
+
+To regenerate one diagram:
+
+```bash
+python3 cicd-diagrams/render_diagrams.py --only 01-master-architecture
+```
+
+[`render_diagrams.py`](render_diagrams.py) runs Mermaid CLI, applies the shared theme, and adds the top-left PNG title. It requires `npx` and Pillow.

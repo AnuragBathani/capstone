@@ -1,4 +1,4 @@
-%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 48, "rankSpacing": 62}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 48, "rankSpacing": 62}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TB
     subgraph TRIGGERS["Investigation triggers"]
         direction LR
@@ -23,10 +23,10 @@ flowchart TB
 
     NOTE["Scope: Run Tests failures<br/>Read-only source analysis<br/>No source modification"]
 
-    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
-    classDef agent fill:#eff6ff,stroke:#1d4ed8,color:#172554;
-    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
-    classDef control fill:#fefce8,stroke:#a16207,color:#422006;
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef agent fill:#FDF2F8,stroke:#EC4899,color:#9D174D,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
+    classDef control fill:#FFFBEB,stroke:#F59E0B,color:#92400E,stroke-width:2px;
 
     class FAILED,MANUAL event;
     class AGENT,LOGS,PARSE,ANALYZE,FINGERPRINT agent;

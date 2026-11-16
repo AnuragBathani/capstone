@@ -1,4 +1,4 @@
-%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 42, "rankSpacing": 58}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 42, "rankSpacing": 58}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TB
     TRIGGER["Pull request / push to main<br/>Manual dispatch also available"]
 
@@ -64,12 +64,12 @@ flowchart TB
     IAC --> LOGS
     BASELINE --> LOGS
 
-    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
-    classDef ci fill:#ecfdf5,stroke:#047857,color:#064e3b;
-    classDef security fill:#fff7ed,stroke:#c2410c,color:#7c2d12;
-    classDef infra fill:#f5f3ff,stroke:#7e22ce,color:#3b0764;
-    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
-    classDef disabled fill:#f1f5f9,stroke:#94a3b8,color:#64748b,stroke-dasharray:5 5;
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef ci fill:#ECFDF5,stroke:#10B981,color:#065F46,stroke-width:2px;
+    classDef security fill:#FFF7ED,stroke:#F97316,color:#9A3412,stroke-width:2px;
+    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
+    classDef disabled fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-width:2px,stroke-dasharray:5 5;
 
     class TRIGGER,TFTRIGGER event;
     class FILTER,MATRIX,STATUS ci;

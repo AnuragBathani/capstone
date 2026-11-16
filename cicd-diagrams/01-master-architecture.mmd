@@ -1,4 +1,4 @@
-%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 70}, "themeVariables": {"fontSize": "20px", "fontFamily": "Arial"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 70}, "themeVariables": {"fontSize": "20px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart LR
     PR["Pull request"]
     CI["CI<br/>Tests + SecOps<br/>Terraform checks"]
@@ -36,11 +36,11 @@ flowchart LR
     DEPENDABOT -->|"update PR"| PR
     CRON --> STALE
 
-    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
-    classDef ci fill:#ecfdf5,stroke:#047857,color:#064e3b;
-    classDef cd fill:#eff6ff,stroke:#1d4ed8,color:#172554;
-    classDef infra fill:#f5f3ff,stroke:#7e22ce,color:#3b0764;
-    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef ci fill:#ECFDF5,stroke:#10B981,color:#065F46,stroke-width:2px;
+    classDef cd fill:#EEF2FF,stroke:#6366F1,color:#3730A3,stroke-width:2px;
+    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
 
     class PR,MAIN,MANUAL,CRON event;
     class CI,REVIEW,VERIFY ci;

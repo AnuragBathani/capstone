@@ -1,0 +1,55 @@
+/* Shared presentation theme: white canvas, white sections, rounded nodes. */
+svg {
+  background: #ffffff !important;
+}
+
+.cluster rect {
+  fill: #ffffff !important;
+  stroke: #cbd5e1 !important;
+  stroke-width: 1.5px !important;
+  rx: 18px;
+  ry: 18px;
+}
+
+.cluster-label text,
+.cluster-label span {
+  fill: #475569 !important;
+  color: #475569 !important;
+}
+
+.node rect {
+  rx: 13px;
+  ry: 13px;
+}
+
+.node .nodeLabel,
+.node .nodeLabel p {
+  font-weight: 500;
+}
+
+.flowchart-link,
+.edgePath .path {
+  stroke: #64748b !important;
+  stroke-width: 1.6px !important;
+}
+
+.marker,
+marker path {
+  fill: #64748b !important;
+  stroke: #64748b !important;
+}
+
+.edgeLabel rect,
+.labelBkg,
+span.edgeLabel {
+  fill: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+.edgeLabel,
+.edgeLabel p,
+span.edgeLabel {
+  color: #475569 !important;
+  font-size: 0.9em !important;
+  font-weight: 500 !important;
+}

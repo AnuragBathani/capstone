@@ -1,4 +1,4 @@
-%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 45, "rankSpacing": 60}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 45, "rankSpacing": 60}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TB
     subgraph ROUTES["Build and release entry points"]
         direction LR
@@ -43,11 +43,11 @@ flowchart TB
     MANIFEST --> UPDATE
     HUB -. "pods pull image" .-> EKS
 
-    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
-    classDef security fill:#fff7ed,stroke:#c2410c,color:#7c2d12;
-    classDef cd fill:#eff6ff,stroke:#1d4ed8,color:#172554;
-    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
-    classDef stop fill:#fef2f2,stroke:#b91c1c,color:#7f1d1d;
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef security fill:#FFF7ED,stroke:#F97316,color:#9A3412,stroke-width:2px;
+    classDef cd fill:#EEF2FF,stroke:#6366F1,color:#3730A3,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
+    classDef stop fill:#FEF2F2,stroke:#EF4444,color:#991B1B,stroke-width:2px;
 
     class MAIN,TAG,MANUAL,MANIFEST event;
     class RELEASE,RELEASEPR,SELECT,LOCAL,PUSH,HUB,UPDATE,COMMIT,ARGO cd;
