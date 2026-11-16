@@ -1,0 +1,34 @@
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 48, "rankSpacing": 62}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+flowchart TB
+    subgraph TRIGGERS["Investigation triggers"]
+        direction LR
+        FAILED["Run Tests completed<br/>failure or timed_out"]
+        MANUAL["Manual dispatch<br/>run ID + attempt"]
+    end
+
+    AGENT["Trusted default-branch agent<br/>Failed PR code is never executed"]
+    LOGS["Fetch failed-job logs<br/>through GitHub API"]
+    PARSE["Redact secrets<br/>Parse failure evidence"]
+    ANALYZE["Deterministic diagnosis<br/>Bounded DeepSeek analysis<br/>only for ambiguous failures"]
+    FINGERPRINT["Fingerprint the failure<br/>Deduplicate publication"]
+
+    COMMENT["One PR comment<br/>or issue for non-PR failures"]
+    ARTIFACT[("Sanitized investigation<br/>JSON + Markdown + tool trace<br/>7-day retention")]
+
+    FAILED --> AGENT
+    MANUAL --> AGENT
+    AGENT --> LOGS --> PARSE --> ANALYZE --> FINGERPRINT
+    FINGERPRINT --> COMMENT
+    FINGERPRINT --> ARTIFACT
+
+    NOTE["Scope: Run Tests failures<br/>Read-only source analysis<br/>No source modification"]
+
+    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
+    classDef agent fill:#eff6ff,stroke:#1d4ed8,color:#172554;
+    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
+    classDef control fill:#fefce8,stroke:#a16207,color:#422006;
+
+    class FAILED,MANUAL event;
+    class AGENT,LOGS,PARSE,ANALYZE,FINGERPRINT agent;
+    class COMMENT,ARTIFACT output;
+    class NOTE control;

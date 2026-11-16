@@ -1,0 +1,49 @@
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 70}, "themeVariables": {"fontSize": "20px", "fontFamily": "Arial"}}}%%
+flowchart LR
+    PR["Pull request"]
+    CI["CI<br/>Tests + SecOps<br/>Terraform checks"]
+    REVIEW["Review +<br/>required checks"]
+    MAIN["Merge / push<br/>to main"]
+    VERIFY["Main-branch<br/>tests + SecOps"]
+    RELEASE["Release Please<br/>→ service tag"]
+    BUILD["Build +<br/>image scan"]
+    HUB[("Docker Hub")]
+    DELIVERY["GitOps tag update<br/>→ ArgoCD sync"]
+    EKS[("AWS EKS")]
+
+    MANUAL["Manual dispatch"]
+    TFOPS["Terraform<br/>apply / destroy"]
+    AI["AI failure<br/>investigator"]
+    REPORT["PR comment<br/>or issue"]
+    DEPENDABOT["Weekly<br/>Dependabot"]
+    CRON["Nightly schedule"]
+    STALE["Stale-issue<br/>automation"]
+
+    PR --> CI --> REVIEW -->|"approved merge"| MAIN
+    MAIN --> VERIFY
+    MAIN --> RELEASE
+    MAIN -->|"changed services<br/>staging"| BUILD
+    RELEASE -->|"release version<br/>production"| BUILD
+    MANUAL -->|"development"| BUILD
+    BUILD --> HUB --> DELIVERY --> EKS
+    MANUAL -->|"direct update"| DELIVERY
+    MANUAL -->|"plan / apply / destroy"| TFOPS --> EKS
+
+    CI -->|"failed Run Tests"| AI --> REPORT
+    VERIFY -->|"failed Run Tests"| AI
+    MANUAL -->|"investigate run ID"| AI
+
+    DEPENDABOT -->|"update PR"| PR
+    CRON --> STALE
+
+    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
+    classDef ci fill:#ecfdf5,stroke:#047857,color:#064e3b;
+    classDef cd fill:#eff6ff,stroke:#1d4ed8,color:#172554;
+    classDef infra fill:#f5f3ff,stroke:#7e22ce,color:#3b0764;
+    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
+
+    class PR,MAIN,MANUAL,CRON event;
+    class CI,REVIEW,VERIFY ci;
+    class RELEASE,BUILD,HUB,DELIVERY cd;
+    class TFOPS,EKS infra;
+    class AI,REPORT,DEPENDABOT,STALE output;

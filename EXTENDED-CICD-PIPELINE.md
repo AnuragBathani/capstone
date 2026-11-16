@@ -1,5 +1,7 @@
 # Extended CI/CD and SecOps Pipeline
 
+> **Looking for the clean, simplified version?** Use the [CI/CD diagram pack](cicd-diagrams/README.md). It provides a high-level master and separate focused PNG/Mermaid diagrams. This document retains the full technical detail.
+
 This document replaces the high-level `readme-assets/workflow-diagram.jpg` view with a diagram generated from the repository's **current 12 GitHub Actions workflows**. Solid arrows show execution or data flow; dotted arrows show configuration, platform integration, or runtime consumption.
 
 > **Important:** the CI workflows are independent GitHub Actions workflows. A green test or security run is not a hard-coded `needs:` dependency of the image-build workflow. PR merge enforcement comes from GitHub branch protection/rulesets, which must be configured separately.

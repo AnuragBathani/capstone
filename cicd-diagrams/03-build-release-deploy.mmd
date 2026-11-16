@@ -1,0 +1,56 @@
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 45, "rankSpacing": 60}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+flowchart TB
+    subgraph ROUTES["Build and release entry points"]
+        direction LR
+        MAIN["Push to main<br/>services changed"]
+        RELEASE["Release Please"]
+        RELEASEPR["Merge release PR"]
+        TAG["Service release tag<br/>service@X.Y.Z"]
+        MANUAL["Manual build<br/>service + optional version"]
+        MAIN --> RELEASE --> RELEASEPR --> TAG
+    end
+
+    SELECT["Select service matrix and environment<br/>main → staging · tag → production · manual → development"]
+    LOCAL["Build image locally<br/>load: true · push: false"]
+    SCAN["Trivy container scan<br/>BEFORE publication"]
+    DECISION{"Image gate"}
+    STOP["Block mode + qualifying finding<br/>Stop before publish"]
+    PUSH["Push image<br/>Dispatch GitOps workflow"]
+    HUB[("Docker Hub")]
+    SARIF["Code scanning<br/>+ job summary"]
+
+    subgraph DELIVERY["GitOps delivery"]
+        direction TB
+        UPDATE["Update environment image tag<br/>in Helm values"]
+        COMMIT["Commit + push desired state<br/>to main with skip-ci"]
+        ARGO["ArgoCD detects the change<br/>auto-sync · prune · self-heal"]
+        EKS[("Staging or production<br/>workloads on AWS EKS")]
+        UPDATE --> COMMIT --> ARGO --> EKS
+    end
+
+    MANIFEST["Manual GitOps dispatch<br/>service + version + environment"]
+
+    MAIN -->|"changed services<br/>staging"| SELECT
+    TAG -->|"release version<br/>production"| SELECT
+    MANUAL -->|"selected version<br/>development"| SELECT
+
+    SELECT --> LOCAL --> SCAN --> DECISION
+    SCAN --> SARIF
+    DECISION -->|"warn, or block + pass"| PUSH
+    DECISION -->|"block + HIGH/CRITICAL"| STOP
+    PUSH --> HUB
+    PUSH --> UPDATE
+    MANIFEST --> UPDATE
+    HUB -. "pods pull image" .-> EKS
+
+    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
+    classDef security fill:#fff7ed,stroke:#c2410c,color:#7c2d12;
+    classDef cd fill:#eff6ff,stroke:#1d4ed8,color:#172554;
+    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
+    classDef stop fill:#fef2f2,stroke:#b91c1c,color:#7f1d1d;
+
+    class MAIN,TAG,MANUAL,MANIFEST event;
+    class RELEASE,RELEASEPR,SELECT,LOCAL,PUSH,HUB,UPDATE,COMMIT,ARGO cd;
+    class SCAN,DECISION,SARIF security;
+    class EKS output;
+    class STOP stop;

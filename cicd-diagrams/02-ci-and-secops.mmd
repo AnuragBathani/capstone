@@ -1,0 +1,79 @@
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 42, "rankSpacing": 58}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial"}}}%%
+flowchart TB
+    TRIGGER["Pull request / push to main<br/>Manual dispatch also available"]
+
+    subgraph APP["Application CI"]
+        direction TB
+        FILTER["Detect changed services"]
+        MATRIX["Run service test matrix<br/>task install-ci → task test"]
+        FILTER --> MATRIX
+    end
+
+    subgraph SECURITY["SecOps CI"]
+        direction TB
+        POLICY["Central security policy<br/>enabled · warn/block · severity"]
+        BASELINE["Security Baseline<br/>Validate policy"]
+        SECRET["Secret Scan<br/>Gitleaks"]
+        SAST["SAST<br/>CodeQL: Go · JS/TS · Python"]
+        DEPS["Dependency Scan<br/>Trivy lockfiles + govulncheck"]
+        IAC["IaC Scan<br/>Rendered Helm · Dockerfiles · Terraform"]
+        WARN["Current posture<br/>Scanners enabled in warn mode<br/>Trivy severity: HIGH + CRITICAL"]
+        DAST["DAST<br/>Disabled / not implemented"]
+
+        POLICY -.-> BASELINE
+        POLICY -.-> SECRET
+        POLICY -.-> SAST
+        POLICY -.-> DEPS
+        POLICY -.-> IAC
+        POLICY --> WARN
+        POLICY -. "off" .-> DAST
+    end
+
+    subgraph INFRACI["Infrastructure PR CI"]
+        direction TB
+        TFTRIGGER["Terraform paths changed<br/>or manual plan"]
+        TFVALIDATE["fmt → init without backend<br/>→ validate"]
+        TFPLAN["AWS-backed plan<br/>Publish plan summary"]
+        TFTRIGGER --> TFVALIDATE --> TFPLAN
+    end
+
+    STATUS["PR status results<br/>Required checks enforced by GitHub rulesets"]
+    CODE["GitHub Code scanning<br/>CodeQL + Trivy SARIF"]
+    LOGS["Job summaries / logs<br/>Gitleaks artifact"]
+
+    TRIGGER --> FILTER
+    TRIGGER --> BASELINE
+    TRIGGER --> SECRET
+    TRIGGER --> SAST
+    TRIGGER --> DEPS
+    TRIGGER --> IAC
+
+    MATRIX --> STATUS
+    BASELINE --> STATUS
+    SECRET --> STATUS
+    SAST --> STATUS
+    DEPS --> STATUS
+    IAC --> STATUS
+
+    SAST --> CODE
+    DEPS --> CODE
+    IAC --> CODE
+    SECRET --> LOGS
+    SAST --> LOGS
+    DEPS --> LOGS
+    IAC --> LOGS
+    BASELINE --> LOGS
+
+    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
+    classDef ci fill:#ecfdf5,stroke:#047857,color:#064e3b;
+    classDef security fill:#fff7ed,stroke:#c2410c,color:#7c2d12;
+    classDef infra fill:#f5f3ff,stroke:#7e22ce,color:#3b0764;
+    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
+    classDef disabled fill:#f1f5f9,stroke:#94a3b8,color:#64748b,stroke-dasharray:5 5;
+
+    class TRIGGER,TFTRIGGER event;
+    class FILTER,MATRIX,STATUS ci;
+    class POLICY,BASELINE,SECRET,SAST,DEPS,IAC,WARN security;
+    class TFVALIDATE,TFPLAN infra;
+    class CODE,LOGS output;
+    class DAST disabled;
