@@ -1,0 +1,5 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="e34421ab-8b16-5a1c-8149-24f2dc2ee20e")}catch(e){}}();
+import{z as S}from"./main-XU6GGU6W.js";import"./chunk-2ECcjZX-.js";import"./chunk-CjouwcUP.js";import"./chunk-BmFrIUMU.js";var o=[{path:``,pathMatch:`full`,loadComponent:()=>import(`./chunk-C-2zZ3Rd.js`).then(e=>e.UserSettingsComponent),canActivate:[S]},{path:`email/validate/:selector/:validator`,loadComponent:()=>import(`./chunk-ClQS7UrP.js`).then(e=>e.SettingsEmailValidateComponent)},{path:`email`,redirectTo:``},{path:`authentication`,redirectTo:``},{path:`messages`,redirectTo:``},{path:`password`,redirectTo:``},{path:`close-account`,redirectTo:``},{path:`notifications`,loadComponent:()=>import(`./chunk-6bE0BKZk.js`).then(e=>e.NotificationsComponent),data:{breadcrumb:{label:`Notifications`,url:`notifications`}},canActivate:[S]}];export{o as USER_SETTINGS_ROUTES};
+
+//# debugId=e34421ab-8b16-5a1c-8149-24f2dc2ee20e

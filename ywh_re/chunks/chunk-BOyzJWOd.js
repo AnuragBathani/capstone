@@ -1,0 +1,5 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="713e55e7-82f4-5ae9-b2b9-0cd8b46f5131")}catch(e){}}();
+import{t as A}from"./chunk-BU48aynD.js";import{n as $G}from"./chunk-2ECcjZX-.js";import"./chunk-CjouwcUP.js";import{O as Eh,Oi as vh,Sn as Xt,br as h,j as Ex,tr as dh}from"./chunk-BmFrIUMU.js";var y=(()=>{class t{constructor(){this.api=h(A),this.authenticationService=h($G)}ngOnInit(){this.api.logout().pipe(Xt()).subscribe(()=>{this.authenticationService.logout()})}static{this.ɵfac=function(o){return new(o||t)}}static{this.ɵcmp=dh({type:t,selectors:[[`ywh-auth-logout`]],decls:7,vars:0,consts:[[`id`,`auth-logout`,1,`container`,`container--small`],[1,`row`],[1,`col-12`]],template:function(o,p){o&1&&(vh(0,`section`,0)(1,`div`,1)(2,`div`,2)(3,`h1`),Ex(4,`Logout`),Eh(),vh(5,`p`),Ex(6,`Logging you out…`),Eh()()()())},encapsulation:2})}}return t})();export{y as LogoutComponent};
+
+//# debugId=713e55e7-82f4-5ae9-b2b9-0cd8b46f5131

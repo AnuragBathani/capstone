@@ -1,0 +1,5 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="f3490cf2-e8b5-52cb-8e07-73a50181fb0b")}catch(e){}}();
+import{On as Z,Ti as un,Zn as ct,br as h,hr as g5,rt as It}from"./chunk-BmFrIUMU.js";var u=(()=>{class e{constructor(){this.renderer=h(un),this.element=h(It),this.document=h(Z),this.ctrlClickEvent=g5({alias:`ywhCtrlClick`})}ngOnInit(){this.unlistenClick=this.renderer.listen(this.element.nativeElement,`click`,t=>{t.ctrlKey&&this.emitCtrlClickEvent(t)}),this.unlistenAuxClick=this.renderer.listen(this.element.nativeElement,`auxclick`,t=>{t.button===1&&this.emitCtrlClickEvent(t)})}emitCtrlClickEvent(t){t.preventDefault(),t.stopPropagation(),this.document.getSelection()?.removeAllRanges(),this.ctrlClickEvent.emit(t)}static{this.ɵfac=function(o){return new(o||e)}}static{this.ɵdir=ct({type:e,selectors:[[``,`ywhCtrlClick`,``]],outputs:{ctrlClickEvent:`ywhCtrlClick`}})}}return e})();export{u as t};
+
+//# debugId=f3490cf2-e8b5-52cb-8e07-73a50181fb0b

@@ -1,0 +1,6 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="2217a82e-6e64-598a-ab58-4fdc42ff0401")}catch(e){}}();
+import{L as G0,qi as z0,tr as dh}from"./chunk-BmFrIUMU.js";var a=[`*`];var s=(()=>{class e{static{this.ɵfac=function(t){return new(t||e)}}static{this.ɵcmp=dh({type:e,selectors:[[``,`ywh-label`,``]],ngContentSelectors:a,decls:1,vars:0,template:function(t,r){t&1&&(z0(),G0(0))},styles:[`[ywh-label]{justify-content:space-between;position:relative;display:flex;width:100%;font-size:13px;font-style:normal;font-weight:400;line-height:normal}[ywh-label]>span:not([ywh-tag]){margin-left:.3125rem;color:var(--%NS%text-neutral-subtle)}[ywh-label]+ywh-icon-tooltip{margin-left:4px}.field-required [ywh-label]:after{content:"*";color:var(--%NS%text-error-subtle);display:flex;flex-grow:1;margin-left:4px}.field-required [ywh-label] ywh-icon-tooltip{display:flex;order:3}.label-with-tooltip{gap:5px;justify-content:flex-start}[ywh-label].pending-validation-label:after{flex-grow:0}
+`],encapsulation:2})}}return e})();export{s as t};
+
+//# debugId=2217a82e-6e64-598a-ab58-4fdc42ff0401
