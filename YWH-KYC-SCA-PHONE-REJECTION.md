@@ -315,22 +315,28 @@ So: **email → PIN → phone**. Only the last step is blocked by the front-end 
 
 #### Option A — patch the UI check (recommended, keeps the normal flow)
 
-Open DevTools → Console on the `sca.mangopay.com` tab, paste
-`~/Music/capstone/ywh_re/sca_phone_ui_patch.js`, then re-type one digit in the phone
-field. The red "invalid" error disappears, *Continue* becomes clickable, and the OTP is
-sent to `+91 787430xxxx` by the normal UI.
+The Set has **29** entries (verified against the shipped bundle), not 28:
 
-```js
-// content of sca_phone_ui_patch.js (3 lines of effect)
-const TARGET = "IN", ALLOWLIST_SIZE = 28, origHas = Set.prototype.has;
-Set.prototype.has = function (v) {
-  if (v === TARGET && this.size === ALLOWLIST_SIZE && !origHas.call(this, TARGET)) return true;
-  return origHas.call(this, v);
-};
+```
+AG AI AS BB BM BS CA CL DK DM DO FM GD GU JM KN KY LC MP MS MX PR SX TC TT US VC VG VI
 ```
 
-Root cause being patched: `return !!region && ALLOWED_FIXED_OR_MOBILE.has(region)` with a
-28-entry Set that does not contain `IN`.
+Open DevTools → Console on the `sca.mangopay.com` tab, paste
+`~/Music/capstone/ywh_re/sca_phone_ui_patch.js`, then re-type one digit in the phone field.
+
+```js
+const ALLOWLIST_SIZE = 29, origHas = Set.prototype.has;
+Set.prototype.has = function (v) {
+  if (v === "IN" && this.size === ALLOWLIST_SIZE &&
+      origHas.call(this, "US") && origHas.call(this, "MP") &&
+      !origHas.call(this, "FR") && !origHas.call(this, "IN")) return true;
+  return origHas.call(this, v);
+};
+new Set(["AG","AI","AS","BB","BM","BS","CA","CL","DK","DM","DO","FM","GD","GU","JM","KN",
+         "KY","LC","MP","MS","MX","PR","SX","TC","TT","US","VC","VG","VI"]).has("IN"); // true
+```
+
+Root cause being patched: `return !!region && ALLOWED_FIXED_OR_MOBILE.has(region)`.
 
 #### Option B — drive the REST API directly (no UI validation involved)
 
