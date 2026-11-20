@@ -274,3 +274,103 @@ Verify any candidate locally:
 cd ~/Music/capstone/ywh_re
 python3 sca_phone_check.py 7874301234 9876543210 9999999999 -c IN
 ```
+
+---
+
+## 7. How to continue with `787430xxxx` (the only number you have)
+
+The block is **client-side only**, so there are two clean ways through, both of which use
+your real number and let Mangopay's backend do its own (non-allowlisted) validation.
+
+### 7.0 State of the session right now
+
+```
+GET https://sca-api.mangopay.com/public-api/v2/sca/session   (Bearer = ?token= from the URL)
+-> SessionType   ENROLLMENT, SessionStatus CREATED
+   DisplayData   OwnerFirstName Anurag / OwnerLastName Bathani / Yes We Hack
+   AvailableChallenges  ["EmailChallenge"]
+   Email        IsPendingVerification true
+   PhoneNumber  Value ""
+```
+
+The SCA API is a plain same-origin REST API on **`https://sca-api.mangopay.com`**
+(base path `/public-api/v2/sca/session`, auth = the `token` query param of the SCA URL).
+The factor order is enforced server-side — jumping straight to the phone returns:
+
+```
+POST /registrations/phonenumber
+-> FailureCode SCA_0123
+   FailureDescription "Can't create a Phone number registration challenge for the session
+                        - Missing Requirements"
+```
+
+So: **email → PIN → phone**. Only the last step is blocked by the front-end gate.
+
+### 7.1 Step-by-step
+
+1. Accept the Mangopay T&C on the SCA page → *Start your verification*.
+2. **Email step** – do it in the UI as normal (code to `anuragbathani96500@gmail.com`).
+3. **PIN step** – enter and repeat a 6-digit PIN in the UI as normal.
+4. **Phone step** – this is where `787430xxxx` is refused. Pick one:
+
+#### Option A — patch the UI check (recommended, keeps the normal flow)
+
+Open DevTools → Console on the `sca.mangopay.com` tab, paste
+`~/Music/capstone/ywh_re/sca_phone_ui_patch.js`, then re-type one digit in the phone
+field. The red "invalid" error disappears, *Continue* becomes clickable, and the OTP is
+sent to `+91 787430xxxx` by the normal UI.
+
+```js
+// content of sca_phone_ui_patch.js (3 lines of effect)
+const TARGET = "IN", ALLOWLIST_SIZE = 28, origHas = Set.prototype.has;
+Set.prototype.has = function (v) {
+  if (v === TARGET && this.size === ALLOWLIST_SIZE && !origHas.call(this, TARGET)) return true;
+  return origHas.call(this, v);
+};
+```
+
+Root cause being patched: `return !!region && ALLOWED_FIXED_OR_MOBILE.has(region)` with a
+28-entry Set that does not contain `IN`.
+
+#### Option B — drive the REST API directly (no UI validation involved)
+
+Paste `~/Music/capstone/ywh_re/sca_api.js` in the same console, then:
+
+```js
+await sca.show()                          // verify AvailableChallenges includes the phone factor
+await sca.phoneStart()                    // POST /registrations/phonenumber
+await sca.phoneSend("+91787430XXXX")      // POST /registrations/phonenumber/distribute  -> SMS
+await sca.phoneVerify("123456")           // POST /registrations/phonenumber/verify
+```
+
+`PhoneNumber` must be E.164 without separators — exactly what the SPA would have sent
+(`"+" + getCountryCodeForRegion("IN") + digits.trim().replaceAll(" ","")` = `+91787430xxxx`).
+
+Then reload the SCA page: the `Otp` factor shows as validated, the session completes,
+`https://yeswehack.com/user/wallet/complete-wallet/sca` flips
+`mangopay_user_status` to `ACTIVE`, and the KYC step (`kyc-identity-verification`) unlocks.
+
+#### Option C — persistent patch via DevTools *Local Overrides*
+
+Download `https://sca.mangopay.com/_next/static/chunks/37_tpryhmc54n.js`, add `"IN"` to the
+export `q` Set (`b=new Set([...])`), save it as an override for that URL, reload. The form
+then behaves normally on every visit.
+
+### 7.2 If the backend still refuses
+
+If `phoneSend` returns a `FailureCode` (e.g. `SCA_0125`, `SCA_0118`, `SCA_0337`) instead of
+`{"UserPhoneNumber":"+91787430xxxx", ...}`, then Mangopay's server-side check also dislikes
+the number and no client trick will help — escalate to **support@yeswehack.com** /
+Mangopay support with:
+
+* E.164 `+91787430xxxx`, libphonenumber type `FIXED_LINE_OR_MOBILE`, region `IN`, `isValidNumber = true`
+* the reference `sca_s_01M7W7NFD7BSBQZ88C7TC0GDR3` (this session) and `user_m_01M7W4XK785AM11STBZPSZW7Y3`
+* the claim: *"`IN` is missing from the `FIXED_LINE_OR_MOBILE` allowlist in
+  `sca.mangopay.com` `chunk-37` module 7662, which rejects all 6/7/8-series Indian mobiles"*
+
+### 7.3 Does the same guard exist on the YesWeHack side?
+
+No. `GET /user/wallet/sca` only stores `pending_user_action_url`; nothing in the YWH bundle
+(423 chunks) validates phone numbers for KYC. YWH KYC step 4 (`ywh-kyc-idv`) simply redirects
+to a Mangopay IDV session — it needs a smartphone for the liveness check, not an OTP to that
+number.
