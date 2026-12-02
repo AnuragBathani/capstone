@@ -1,0 +1,6 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="798777fe-0c97-5c41-b01f-56f83553a3e8")}catch(e){}}();
+import{Fr as ku,L as G0,O as Eh,Oi as vh,Pt as QN,j as Ex,qi as z0,rn as Uw,tr as dh}from"./chunk-BmFrIUMU.js";var x=[`*`];var v=(()=>{class e{constructor(){this.prefix=ku(``)}static{this.ɵfac=function(t){return new(t||e)}}static{this.ɵcmp=dh({type:e,selectors:[[``,`ywh-input-prefix`,``]],inputs:{prefix:[1,`prefix`]},ngContentSelectors:x,decls:3,vars:1,consts:[[1,`prefix`]],template:function(t,f){t&1&&(z0(),vh(0,`span`,0),Ex(1),Eh(),G0(2)),t&2&&(QN(),Uw(f.prefix()))},styles:[`[ywh-input-prefix]{display:flex;align-items:center;position:relative}[ywh-input-prefix] .prefix{background-color:var(--%NS%fill-surface-bold);border-radius:8px 0 0 8px;border-style:solid;border-color:var(--%NS%stroke-divider);border-width:1px 0 1px 1px;display:flex;align-items:center;align-self:stretch;padding:10px 16px;color:var(--%NS%text-neutral-subtle)}[ywh-input-prefix] input{border-top-left-radius:0;border-bottom-left-radius:0}
+`],encapsulation:2})}}return e})();export{v as t};
+
+//# debugId=798777fe-0c97-5c41-b01f-56f83553a3e8

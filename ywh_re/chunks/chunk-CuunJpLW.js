@@ -1,0 +1,5 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="90d85b0e-8476-56cb-ac6a-a9434b8fc76a")}catch(e){}}();
+import{Vt as Re,Y as Hm,wt as N}from"./chunk-BmFrIUMU.js";var m=(()=>{class t{constructor(){this.campaignSubject=new Re(null),this.campaignsSubject=new Re([]),this.campaign$=this.campaignSubject.asObservable().pipe(Hm()),this.campaigns$=this.campaignsSubject.asObservable().pipe(Hm())}set campaign(a){this.campaignSubject.next(a)}get campaign(){return this.campaignSubject.value}resetCampaign(){this.campaignSubject.next(null)}set campaigns(a){this.campaignsSubject.next(a)}get campaigns(){return this.campaignsSubject.value}resetCampaigns(){this.campaignsSubject.next([])}static{this.ɵfac=function(c){return new(c||t)}}static{this.ɵprov=N({token:t,factory:t.ɵfac,providedIn:`root`})}}return t})();export{m as t};
+
+//# debugId=90d85b0e-8476-56cb-ac6a-a9434b8fc76a

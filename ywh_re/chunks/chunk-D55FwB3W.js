@@ -1,0 +1,5 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="5a99d419-10bd-5d26-96e6-9154f2452a8b")}catch(e){}}();
+import{t as d}from"./chunk-BotAkzq0.js";var i=class extends d{constructor(t){super(!0,[],!0,t),this.rangeAnchor=null}toggleRange(t,n,s){let e=this.getRowIndex(n,t),c=this.rangeAnchor===null?-1:this.getRowIndex(n,this.rangeAnchor),l;if(s&&e>=0&&c>=0){let a=Math.min(c,e),g=Math.max(c,e),h=n.slice(a,g+1);l=this.isSelected(t)?this.bulk.deselect(h):this.bulk.select(h)}else l=this.toggle(t);return this.rangeAnchor=t,l}selectAll(t){let n=this.bulk.select([...t]);return this.rangeAnchor=t[t.length-1]??null,n}clear(t){return this.rangeAnchor=null,super.clear(t)}getRowIndex(t,n){let s=this.compareWith;return s?t.findIndex(e=>s(e,n)):t.indexOf(n)}};export{i as t};
+
+//# debugId=5a99d419-10bd-5d26-96e6-9154f2452a8b

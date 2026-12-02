@@ -1,0 +1,42 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 65}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart TB
+    subgraph TRIGGERS["Infrastructure triggers"]
+        direction LR
+        PR["Pull request<br/>Terraform paths"]
+        MAIN["Push to main<br/>Terraform paths"]
+        MANUAL["Manual dispatch<br/>plan / apply / destroy"]
+    end
+
+    VALIDATE["Credential-free validation<br/>terraform fmt<br/>init without backend<br/>terraform validate"]
+
+    PLAN["Terraform plan<br/>PR · main push · manual plan"]
+    STATE[("Encrypted S3 state<br/>DynamoDB locking")]
+    SUMMARY["Publish plan<br/>to job summary"]
+
+    ENV["production-infra environment<br/>Manual apply / destroy only"]
+    ACTION["terraform apply<br/>or terraform destroy"]
+    AWS[("AWS VPC + EKS<br/>infrastructure")]
+
+    PR --> VALIDATE
+    MAIN --> VALIDATE
+    MANUAL --> VALIDATE
+
+    VALIDATE -->|"PR / push / manual plan"| PLAN
+    PLAN --> STATE
+    PLAN --> SUMMARY
+
+    VALIDATE -->|"manual apply / destroy"| ENV
+    ENV --> ACTION --> AWS
+    ACTION --> STATE
+
+    NOTE["No automatic apply on merge<br/>CI does not run kubectl"]
+
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
+    classDef control fill:#FFFBEB,stroke:#F59E0B,color:#92400E,stroke-width:2px;
+
+    class PR,MAIN,MANUAL event;
+    class VALIDATE,PLAN,ACTION infra;
+    class STATE,SUMMARY,AWS output;
+    class ENV,NOTE control;

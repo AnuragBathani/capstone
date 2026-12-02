@@ -1,0 +1,49 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 70}, "themeVariables": {"fontSize": "20px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart LR
+    PR["Pull request"]
+    CI["CI<br/>Tests + SecOps<br/>Terraform checks"]
+    REVIEW["Review +<br/>required checks"]
+    MAIN["Merge / push<br/>to main"]
+    VERIFY["Main-branch<br/>tests + SecOps"]
+    RELEASE["Release Please<br/>→ service tag"]
+    BUILD["Build +<br/>image scan"]
+    HUB[("Docker Hub")]
+    DELIVERY["GitOps tag update<br/>→ ArgoCD sync"]
+    EKS[("AWS EKS")]
+
+    MANUAL["Manual dispatch"]
+    TFOPS["Terraform<br/>apply / destroy"]
+    AI["AI failure<br/>investigator"]
+    REPORT["PR comment<br/>or issue"]
+    DEPENDABOT["Weekly<br/>Dependabot"]
+    CRON["Nightly schedule"]
+    STALE["Stale-issue<br/>automation"]
+
+    PR --> CI --> REVIEW -->|"approved merge"| MAIN
+    MAIN --> VERIFY
+    MAIN --> RELEASE
+    MAIN -->|"changed services<br/>staging"| BUILD
+    RELEASE -->|"release version<br/>production"| BUILD
+    MANUAL -->|"development"| BUILD
+    BUILD --> HUB --> DELIVERY --> EKS
+    MANUAL -->|"direct update"| DELIVERY
+    MANUAL -->|"plan / apply / destroy"| TFOPS --> EKS
+
+    CI -->|"failed Run Tests"| AI --> REPORT
+    VERIFY -->|"failed Run Tests"| AI
+    MANUAL -->|"investigate run ID"| AI
+
+    DEPENDABOT -->|"update PR"| PR
+    CRON --> STALE
+
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef ci fill:#ECFDF5,stroke:#10B981,color:#065F46,stroke-width:2px;
+    classDef cd fill:#EEF2FF,stroke:#6366F1,color:#3730A3,stroke-width:2px;
+    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
+
+    class PR,MAIN,MANUAL,CRON event;
+    class CI,REVIEW,VERIFY ci;
+    class RELEASE,BUILD,HUB,DELIVERY cd;
+    class TFOPS,EKS infra;
+    class AI,REPORT,DEPENDABOT,STALE output;

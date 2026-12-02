@@ -1,0 +1,56 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 45, "rankSpacing": 60}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart TB
+    subgraph ROUTES["Build and release entry points"]
+        direction LR
+        MAIN["Push to main<br/>services changed"]
+        RELEASE["Release Please"]
+        RELEASEPR["Merge release PR"]
+        TAG["Service release tag<br/>service@X.Y.Z"]
+        MANUAL["Manual build<br/>service + optional version"]
+        MAIN --> RELEASE --> RELEASEPR --> TAG
+    end
+
+    SELECT["Select service matrix and environment<br/>main → staging · tag → production · manual → development"]
+    LOCAL["Build image locally<br/>load: true · push: false"]
+    SCAN["Trivy container scan<br/>BEFORE publication"]
+    DECISION{"Image gate"}
+    STOP["Block mode + qualifying finding<br/>Stop before publish"]
+    PUSH["Push image<br/>Dispatch GitOps workflow"]
+    HUB[("Docker Hub")]
+    SARIF["Code scanning<br/>+ job summary"]
+
+    subgraph DELIVERY["GitOps delivery"]
+        direction TB
+        UPDATE["Update environment image tag<br/>in Helm values"]
+        COMMIT["Commit + push desired state<br/>to main with skip-ci"]
+        ARGO["ArgoCD detects the change<br/>auto-sync · prune · self-heal"]
+        EKS[("Staging or production<br/>workloads on AWS EKS")]
+        UPDATE --> COMMIT --> ARGO --> EKS
+    end
+
+    MANIFEST["Manual GitOps dispatch<br/>service + version + environment"]
+
+    MAIN -->|"changed services<br/>staging"| SELECT
+    TAG -->|"release version<br/>production"| SELECT
+    MANUAL -->|"selected version<br/>development"| SELECT
+
+    SELECT --> LOCAL --> SCAN --> DECISION
+    SCAN --> SARIF
+    DECISION -->|"warn, or block + pass"| PUSH
+    DECISION -->|"block + HIGH/CRITICAL"| STOP
+    PUSH --> HUB
+    PUSH --> UPDATE
+    MANIFEST --> UPDATE
+    HUB -. "pods pull image" .-> EKS
+
+    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
+    classDef security fill:#FFF7ED,stroke:#F97316,color:#9A3412,stroke-width:2px;
+    classDef cd fill:#EEF2FF,stroke:#6366F1,color:#3730A3,stroke-width:2px;
+    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
+    classDef stop fill:#FEF2F2,stroke:#EF4444,color:#991B1B,stroke-width:2px;
+
+    class MAIN,TAG,MANUAL,MANIFEST event;
+    class RELEASE,RELEASEPR,SELECT,LOCAL,PUSH,HUB,UPDATE,COMMIT,ARGO cd;
+    class SCAN,DECISION,SARIF security;
+    class EKS output;
+    class STOP stop;
