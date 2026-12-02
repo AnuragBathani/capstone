@@ -1,79 +1,46 @@
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 42, "rankSpacing": 58}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
+%% Generated from diagram_specs.py.
+%% Tests and security checks
 flowchart TB
-    TRIGGER["Pull request / push to main<br/>Manual dispatch also available"]
-
-    subgraph APP["Application CI"]
-        direction TB
-        FILTER["Detect changed services"]
-        MATRIX["Run service test matrix<br/>task install-ci → task test"]
-        FILTER --> MATRIX
-    end
-
-    subgraph SECURITY["SecOps CI"]
-        direction TB
-        POLICY["Central security policy<br/>enabled · warn/block · severity"]
-        BASELINE["Security Baseline<br/>Validate policy"]
-        SECRET["Secret Scan<br/>Gitleaks"]
-        SAST["SAST<br/>CodeQL: Go · JS/TS · Python"]
-        DEPS["Dependency Scan<br/>Trivy lockfiles + govulncheck"]
-        IAC["IaC Scan<br/>Rendered Helm · Dockerfiles · Terraform"]
-        WARN["Current posture<br/>Scanners enabled in warn mode<br/>Trivy severity: HIGH + CRITICAL"]
-        DAST["DAST<br/>Disabled / not implemented"]
-
-        POLICY -.-> BASELINE
-        POLICY -.-> SECRET
-        POLICY -.-> SAST
-        POLICY -.-> DEPS
-        POLICY -.-> IAC
-        POLICY --> WARN
-        POLICY -. "off" .-> DAST
-    end
-
-    subgraph INFRACI["Infrastructure PR CI"]
-        direction TB
-        TFTRIGGER["Terraform paths changed<br/>or manual plan"]
-        TFVALIDATE["fmt → init without backend<br/>→ validate"]
-        TFPLAN["AWS-backed plan<br/>Publish plan summary"]
-        TFTRIGGER --> TFVALIDATE --> TFPLAN
-    end
-
-    STATUS["PR status results<br/>Required checks enforced by GitHub rulesets"]
-    CODE["GitHub Code scanning<br/>CodeQL + Trivy SARIF"]
-    LOGS["Job summaries / logs<br/>Gitleaks artifact"]
-
-    TRIGGER --> FILTER
-    TRIGGER --> BASELINE
-    TRIGGER --> SECRET
-    TRIGGER --> SAST
-    TRIGGER --> DEPS
-    TRIGGER --> IAC
-
-    MATRIX --> STATUS
-    BASELINE --> STATUS
-    SECRET --> STATUS
-    SAST --> STATUS
-    DEPS --> STATUS
-    IAC --> STATUS
-
-    SAST --> CODE
-    DEPS --> CODE
-    IAC --> CODE
-    SECRET --> LOGS
-    SAST --> LOGS
-    DEPS --> LOGS
-    IAC --> LOGS
-    BASELINE --> LOGS
-
-    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
-    classDef ci fill:#ECFDF5,stroke:#10B981,color:#065F46,stroke-width:2px;
-    classDef security fill:#FFF7ED,stroke:#F97316,color:#9A3412,stroke-width:2px;
-    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
-    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
-    classDef disabled fill:#F8FAFC,stroke:#CBD5E1,color:#94A3B8,stroke-width:2px,stroke-dasharray:5 5;
-
-    class TRIGGER,TFTRIGGER event;
-    class FILTER,MATRIX,STATUS ci;
-    class POLICY,BASELINE,SECRET,SAST,DEPS,IAC,WARN security;
-    class TFVALIDATE,TFPLAN infra;
-    class CODE,LOGS output;
-    class DAST disabled;
+    test_event["Run Tests triggers<br/>Pull request or manual dispatch<br/>Main push with service or test changes"]:::event
+    filter["Filter changed service paths<br/>Go API and migrator paths are linked"]:::ci
+    matches{"Any matches?"}:::decision
+    skip_matrix["Skip matrix"]:::output
+    matrix["Run the selected services<br/>Set up the toolchain and Task<br/>task install-ci → task test"]:::ci
+    result["Run Tests conclusion<br/>Failure or timeout → investigator"]:::output
+    synthetic["Manual test simulation<br/>Optional synthetic Go failure"]:::event
+    security_event["SecOps triggers<br/>Pull request, push to main, or a manual dispatch<br/>Security Baseline filters pushes to main."]:::event
+    baseline["Security Baseline<br/>Validate the central YAML policy"]:::security
+    dashboard["Show policy dashboard"]:::output
+    policy["Resolve each scan policy<br/>Enabled · enforcement · severity"]:::security
+    enabled{"Scanner enabled?"}:::decision
+    skip_scan["Skip scanner"]:::output
+    scans["Run independent security scans<br/>Gitleaks for secrets · CodeQL for Go, JS/TS, and Python<br/>Trivy lockfiles and Go govulncheck for dependencies<br/>Trivy config for Dockerfiles, Terraform, and Argo CD<br/>Kubernetes charts use rendered production values."]:::security
+    code["GitHub Code scanning<br/>CodeQL and Trivy SARIF"]:::output
+    logs["Workflow reports<br/>Logs, summaries, and the Gitleaks artifact"]:::output
+    test_event --> filter
+    filter --> matches
+    matches -->|"No"| skip_matrix
+    matches -->|"Yes"| matrix
+    matrix --> result
+    skip_matrix --> result
+    synthetic --> result
+    security_event --> baseline
+    security_event --> policy
+    baseline --> dashboard
+    policy --> enabled
+    enabled -->|"Yes"| scans
+    enabled -->|"No"| skip_scan
+    scans --> code
+    scans --> logs
+    %% Enabled scans use warn mode. Trivy reports HIGH and CRITICAL at the current severity floor.
+    %% Trivy can gate on findings. CodeQL publishes alerts and can fail on action errors in block mode.
+    %% GitHub repository rulesets determine which status checks are required for a merge.
+    classDef event fill:#eaf3fd,stroke:#315b86,color:#14243c;
+    classDef ci fill:#e8f5f1,stroke:#087466,color:#14243c;
+    classDef security fill:#fcf1df,stroke:#8b510c,color:#14243c;
+    classDef delivery fill:#edf0fc,stroke:#4b51a8,color:#14243c;
+    classDef infra fill:#f3edfa,stroke:#704f9d,color:#14243c;
+    classDef agent fill:#faedf5,stroke:#8d3a68,color:#14243c;
+    classDef output fill:#e9f1f8,stroke:#335e81,color:#14243c;
+    classDef stop fill:#fbecee,stroke:#a3383e,color:#14243c;
+    classDef decision fill:#fffbec,stroke:#78623b,color:#14243c;

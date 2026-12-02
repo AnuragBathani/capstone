@@ -1,233 +1,8 @@
 # Extended CI/CD and SecOps Pipeline
 
-> **Looking for the clean, simplified version?** Use the [CI/CD diagram pack](cicd-diagrams/README.md). It provides a high-level master and separate focused PNG/Mermaid diagrams. This document retains the full technical detail.
+[![Capstone pipeline flowchart by GitHub event](cicd-diagrams/01-master-architecture.png)](cicd-diagrams/01-master-architecture.svg)
 
-This document replaces the high-level `readme-assets/workflow-diagram.jpg` view with a diagram generated from the repository's **current 12 GitHub Actions workflows**. Solid arrows show execution or data flow; dotted arrows show configuration, platform integration, or runtime consumption.
-
-> **Important:** the CI workflows are independent GitHub Actions workflows. A green test or security run is not a hard-coded `needs:` dependency of the image-build workflow. PR merge enforcement comes from GitHub branch protection/rulesets, which must be configured separately.
-
-## End-to-end Mermaid diagram
-
-```mermaid
-flowchart TB
-    subgraph EVENTS["1 · Pipeline triggers"]
-        direction LR
-        PR(["Pull request"])
-        MAIN(["Push to main"])
-        TAG(["Release tag<br/>service@X.Y.Z"])
-        MANUAL(["Manual<br/>workflow_dispatch"])
-        WEEKLY(["Weekly Dependabot"])
-        NIGHTLY(["Nightly schedule<br/>00:00 UTC"])
-    end
-
-    subgraph CI["2 · Application CI — test.yaml"]
-        direction LR
-        TFILTER["filter job<br/>dorny/paths-filter"]
-        TMATRIX["test matrix<br/>changed services only<br/>fail-fast: false"]
-        TRUN["Set up Go / Node / Python + Poetry<br/>Install Task<br/>task install-ci → task test"]
-        TRESULT{{"Run Tests<br/>workflow conclusion"}}
-        SYNTH["Optional agent-validation-failure job<br/>safe synthetic failure<br/>manual validation only"]
-
-        TFILTER --> TMATRIX --> TRUN --> TRESULT
-        SYNTH --> TRESULT
-    end
-
-    subgraph SECOPS["3 · SecOps CI — policy-driven and parallel"]
-        direction TB
-        POLICY["security-gates.yaml<br/>+ security-policy composite action<br/>enabled · warn/block · severity · exit code"]
-        BASE["security-baseline.yaml<br/>Validate policy schema<br/>Publish enable/enforce dashboard"]
-        SECRET["secret-scan.yaml<br/>Resolve secret_scan policy"]
-        SAST["sast.yaml<br/>Resolve sast policy"]
-        DEPS["dependency-scan.yaml<br/>Resolve dependency_scan policy"]
-        IAC["iac-scan.yaml<br/>Resolve iac_scan + terraform_scan policy"]
-
-        GL["Gitleaks · full git history<br/>Summary + artifact"]
-        CODEQL["CodeQL security-extended matrix<br/>Go autobuild · JS/TS · Python"]
-        TRIVYFS["Trivy filesystem<br/>Go/npm/Python lockfiles<br/>vulnerability + license report; vulnerability gate"]
-        GOVULN["govulncheck<br/>Reachable Go + stdlib vulnerabilities"]
-        RENDER["Render every Helm chart with production values<br/>Copy ArgoCD manifests · validate YAML"]
-        K8SSCAN["Trivy config<br/>Rendered Kubernetes + ArgoCD"]
-        DFSCAN["Trivy config<br/>All service Dockerfiles"]
-        TFSCAN["Trivy config<br/>infra/terraform"]
-        SUMMARY[("GitHub job summaries<br/>and scan artifacts")]
-        SCANLOGS[("Workflow logs<br/>human-readable Trivy gate tables")]
-        CODESCAN[("GitHub Security<br/>Code scanning / SARIF")]
-        DAST["DAST<br/>disabled / not implemented"]
-
-        SECRET --> GL --> SUMMARY
-        SAST --> CODEQL --> CODESCAN
-        DEPS --> TRIVYFS --> CODESCAN
-        DEPS --> GOVULN --> SUMMARY
-        IAC --> RENDER --> K8SSCAN --> CODESCAN
-        IAC --> DFSCAN --> CODESCAN
-        IAC --> TFSCAN --> CODESCAN
-        BASE --> SUMMARY
-        TRIVYFS --> SCANLOGS
-        K8SSCAN --> SCANLOGS
-        DFSCAN --> SCANLOGS
-        TFSCAN --> SCANLOGS
-        CODEQL --> SUMMARY
-
-        POLICY -. "validates" .-> BASE
-        POLICY -.-> SECRET
-        POLICY -.-> SAST
-        POLICY -.-> DEPS
-        POLICY -.-> IAC
-        POLICY -. "off" .-> DAST
-    end
-
-    STATUS["PR status checks<br/>Run Tests · Security Baseline · SAST<br/>Dependency Scan · IaC Scan · Secret Scan<br/>Branch protection/ruleset is external to these workflows"]
-
-    subgraph RELEASE["4 · Versioning and release automation"]
-        direction LR
-        RP["release-please.yaml<br/>Release Please on main"]
-        RPR["Release PR<br/>version bumps + changelogs<br/>five packages; Go API + migrator linked"]
-        RP --> RPR
-        RPR -. "merge release PR;<br/>next main run creates release/tag" .-> TAG
-    end
-
-    subgraph BUILD["5 · Build, image SecOps, and publish — build-push.yaml"]
-        direction TB
-        BFILTER["filter job<br/>Select service matrix + environment"]
-        BMATRIX["build-and-push matrix<br/>fail-fast: false"]
-        BSETUP["setup-dependencies + compute version/image tag<br/>Docker Hub login · QEMU · Buildx"]
-        BBUILD["Build linux/amd64 image locally<br/>load: true · push: false<br/>GitHub Actions cache"]
-        BSCAN["Trivy image scan BEFORE publish<br/>SARIF report + policy-driven gate<br/>ignore unfixed · .trivyignore"]
-        BGATE{"Container gate result"}
-        BSTOP["Blocking HIGH/CRITICAL finding<br/>Stop before push and GitOps dispatch"]
-        BPUSH["docker push<br/>then gh workflow run via PAT"]
-        DHUB[("Docker Hub<br/>versioned image")]
-
-        BFILTER --> BMATRIX --> BSETUP --> BBUILD --> BSCAN --> BGATE
-        BGATE -->|"warn, or block + pass"| BPUSH --> DHUB
-        BGATE -->|"block + qualifying finding"| BSTOP
-        BSCAN --> CODESCAN
-        BSCAN --> SUMMARY
-        POLICY -. "container_scan" .-> BSCAN
-    end
-
-    subgraph GITOPS["6 · GitOps delivery — update-gitops-manifests.yaml"]
-        direction TB
-        GUPDATE["update-manifests job<br/>Concurrency per service + environment<br/>no cancel-in-progress"]
-        GTAG["task utils:update-image-tags-service<br/>Rewrite environment_service marker<br/>in Helm values files"]
-        GCOMMIT["Diff → commit → rebase → push main<br/>[skip ci] · retry with backoff"]
-        GITMAIN[("main branch<br/>desired state in deploy/charts")]
-        ARGO["ArgoCD root app-of-apps<br/>Watches deploy/argocd/applications<br/>automated · prune · selfHeal"]
-        PLATFORM["Platform Applications<br/>CloudNativePG · HAProxy · cluster config"]
-        APPSETS["Staging + production ApplicationSets<br/>Render five charts with values.yaml<br/>+ environment-specific values"]
-        EKS[("AWS EKS workloads<br/>Wave 0: PostgreSQL<br/>Wave 1: Go API + migrator PreSync, Node API, React<br/>Wave 2: load generator")]
-
-        GUPDATE --> GTAG --> GCOMMIT --> GITMAIN --> ARGO
-        ARGO --> PLATFORM
-        ARGO --> APPSETS --> EKS
-        DHUB -. "image pull during rollout" .-> EKS
-    end
-
-    subgraph INFRA["7 · Infrastructure CI/CD — terraform.yaml"]
-        direction TB
-        TFVALIDATE["validate job · no AWS credentials<br/>terraform fmt -check<br/>init -backend=false → validate"]
-        TFPLAN["plan job · PR/push/manual plan<br/>AWS credentials + remote state<br/>terraform plan → job summary"]
-        TFSTATE[("S3 encrypted state<br/>DynamoDB locking")]
-        TFENV["production-infra environment<br/>manual apply/destroy only<br/>approval gate can be configured"]
-        TFACTION["terraform apply or destroy<br/>-auto-approve after dispatch/environment gate"]
-        AWS[("AWS VPC + EKS<br/>infrastructure")]
-
-        TFVALIDATE --> TFPLAN --> TFSTATE
-        TFVALIDATE -->|"manual apply/destroy"| TFENV --> TFACTION --> AWS
-        AWS -. "provides cluster" .-> EKS
-    end
-
-    subgraph AGENTOPS["8 · Failure intelligence and repository operations"]
-        direction TB
-        AGENT["agent-investigate.yaml<br/>Trusted default-branch agent<br/>never executes failed PR code"]
-        LOGS["Read failed-job logs through GitHub API<br/>Redact + parse evidence<br/>Bounded DeepSeek calls when ambiguous"]
-        REPORT["Fingerprint-deduplicated<br/>PR comment or issue"]
-        ARTIFACT[("Sanitized investigation artifact<br/>7-day retention")]
-        STALE["close-stale-issues-and-prs.yaml<br/>actions/stale · 30 days"]
-        STALEOUT["Label/close inactive<br/>issues and pull requests"]
-        DEPPR["Dependabot update PRs<br/>Go · npm · pip · Docker · GitHub Actions"]
-
-        AGENT --> LOGS --> REPORT
-        LOGS --> ARTIFACT
-        STALE --> STALEOUT
-    end
-
-    %% Application CI triggers.
-    PR --> TFILTER
-    MAIN -->|"services/** or test.yaml"| TFILTER
-    MANUAL -->|"normal run"| TFILTER
-    MANUAL -->|"simulate_agent_failure: true"| SYNTH
-
-    %% SecOps triggers: all PRs and pushes to main; baseline has narrower main paths.
-    PR --> BASE
-    PR --> SECRET
-    PR --> SAST
-    PR --> DEPS
-    PR --> IAC
-    MAIN -->|"services, security, policy action,<br/>or baseline workflow paths"| BASE
-    MAIN --> SECRET
-    MAIN --> SAST
-    MAIN --> DEPS
-    MAIN --> IAC
-    MANUAL --> BASE
-    MANUAL --> SECRET
-    MANUAL --> SAST
-    MANUAL --> DEPS
-    MANUAL --> IAC
-
-    %% Required-check publication, not cross-workflow job dependencies.
-    TRESULT --> STATUS
-    BASE --> STATUS
-    SECRET --> STATUS
-    SAST --> STATUS
-    DEPS --> STATUS
-    IAC --> STATUS
-
-    %% Release and build routes.
-    MAIN --> RP
-    MANUAL --> RP
-    MAIN -->|"services/** → staging"| BFILTER
-    TAG -->|"tagged service → production"| BFILTER
-    MANUAL -->|"selected service/version<br/>→ development"| BFILTER
-
-    %% Explicit CD handoff; no kubectl from CI.
-    BPUSH -->|"dispatch service + version<br/>+ selected environment"| GUPDATE
-    MANUAL -->|"service + version + environment"| GUPDATE
-
-    %% Terraform triggers and paths.
-    PR -->|"infra/terraform/**<br/>or terraform.yaml"| TFVALIDATE
-    MAIN -->|"infra/terraform/**"| TFVALIDATE
-    MANUAL -->|"plan / apply / destroy"| TFVALIDATE
-
-    %% Failure investigator and maintenance triggers.
-    TRESULT -->|"workflow_run completed:<br/>failure or timed_out"| AGENT
-    MANUAL -->|"run_id + run_attempt"| AGENT
-    NIGHTLY --> STALE
-    MANUAL --> STALE
-    WEEKLY --> DEPPR
-    DEPPR -. "update PR enters normal<br/>PR CI + SecOps" .-> STATUS
-
-    classDef event fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px;
-    classDef ci fill:#ecfdf5,stroke:#047857,color:#064e3b;
-    classDef security fill:#fff7ed,stroke:#c2410c,color:#7c2d12;
-    classDef cd fill:#eff6ff,stroke:#1d4ed8,color:#172554;
-    classDef infra fill:#f5f3ff,stroke:#7e22ce,color:#3b0764;
-    classDef output fill:#f8fafc,stroke:#475569,color:#0f172a;
-    classDef control fill:#fefce8,stroke:#a16207,color:#422006;
-    classDef stop fill:#fef2f2,stroke:#b91c1c,color:#7f1d1d;
-    classDef disabled fill:#f1f5f9,stroke:#94a3b8,color:#64748b,stroke-dasharray:5 5;
-
-    class PR,MAIN,TAG,MANUAL,WEEKLY,NIGHTLY event;
-    class TFILTER,TMATRIX,TRUN,TRESULT,SYNTH ci;
-    class POLICY,BASE,SECRET,SAST,DEPS,IAC,GL,CODEQL,TRIVYFS,GOVULN,RENDER,K8SSCAN,DFSCAN,TFSCAN,BSCAN security;
-    class RP,RPR,BFILTER,BMATRIX,BSETUP,BBUILD,BPUSH,GUPDATE,GTAG,GCOMMIT,ARGO,PLATFORM,APPSETS cd;
-    class TFVALIDATE,TFPLAN,TFENV,TFACTION infra;
-    class SUMMARY,CODESCAN,DHUB,GITMAIN,TFSTATE,ARTIFACT,STALE,STALEOUT,DEPPR,AGENT,REPORT output;
-    class SCANLOGS output;
-    class STATUS,BGATE control;
-    class BSTOP stop;
-    class DAST disabled;
-```
+[Detailed workflow flowcharts](cicd-diagrams/README.md#detailed-flowcharts)
 
 ## How the entire CI pipeline works
 
@@ -253,7 +28,7 @@ A pull request starts the application tests and all five SecOps workflows indepe
 | Container images | [`build-push.yaml`](.github/workflows/build-push.yaml): Trivy scans the loaded local image before `docker push` | Code scanning + summary + publish gate |
 | DAST | Defined in policy but **disabled and not implemented** | None |
 
-The implemented checks are currently `enabled: true` and `enforcement: "warn"`; the Trivy severity floor is **HIGH and CRITICAL**. Findings are visible but do not intentionally fail delivery. Changing a check to `"block"` makes its scanner exit non-zero on qualifying findings. Invalid policy, unknown check names requested from the policy action, or unparseable rendered manifests still fail because those are scanner malfunctions rather than vulnerability findings. Accepted Trivy exceptions live in [`.trivyignore`](.trivyignore).
+The implemented checks currently use `enabled: true` and `enforcement: "warn"`. Trivy uses the configured exit code for qualifying findings at **HIGH and CRITICAL**. Gitleaks, `govulncheck`, and CodeQL use the policy to control whether action errors fail the job. CodeQL publishes alerts without a separate severity gate. Policy validation and malformed rendered manifests can fail a job independently of findings. [Trivy exceptions](.trivyignore)
 
 ### 3. Push, release, and environment routing
 
@@ -275,11 +50,11 @@ Each build sets up Task, QEMU, and Buildx; computes the tag; builds a single `li
 
 1. A successful image push invokes [`update-gitops-manifests.yaml`](.github/workflows/update-gitops-manifests.yaml) with `service`, `version`, and `environment` using `gh workflow run`.
 2. The GitOps workflow serializes updates per service/environment, rewrites the matching marker in Helm values, displays the diff, and commits/rebases/pushes to `main` with `[skip ci]` and retry/backoff.
-3. ArgoCD—not the CI runner—talks to Kubernetes. The [root app-of-apps](deploy/argocd/root.yaml) watches `deploy/argocd/applications` on `main`.
+3. An operator applies the root Application after Terraform installs Argo CD. It watches `deploy/argocd/applications` on `main`. [Root Application](deploy/argocd/root.yaml)
 4. The [staging](deploy/argocd/applications/services-staging.yaml) and [production](deploy/argocd/applications/services-production.yaml) ApplicationSets render PostgreSQL and the application charts with common plus environment-specific values.
-5. Automated sync, prune, and self-heal reconcile EKS. Sync waves start PostgreSQL first, then APIs/React (including the Go migrator PreSync hook), then the load generator. Pods pull the published images from Docker Hub.
+5. Automated sync, prune, and self-heal reconcile the workloads. Child Application wave annotations express intended order. The generated Applications sync independently, and the Go API Application waits for its own PreSync migration Job. Pods pull the published images from Docker Hub. [Argo CD Application health](https://argo-cd.readthedocs.io/en/stable/operator-manual/health/#argocd-app)
 
-The workflow accepts `development` for manual builds, but this repository currently defines ArgoCD service ApplicationSets only for **staging** and **production**. The migrator has no standalone ApplicationSet entry; it runs as part of the Go API chart's PreSync migration path.
+Manual image builds target `development`. The repository has tag markers and Argo CD ApplicationSets for **staging** and **production**, so the development route can publish an image without updating Git or deploying. The Go API chart contains the migrator’s image tag and runs it as a PreSync Job.
 
 ### 5. Infrastructure pipeline
 
@@ -291,10 +66,10 @@ The workflow accepts `development` for manual builds, but this repository curren
 
 ### 6. Failure investigation and maintenance
 
-- [`agent-investigate.yaml`](.github/workflows/agent-investigate.yaml) starts after **Run Tests** completes with `failure` or `timed_out`, or manually with a run ID/attempt. It runs trusted default-branch code, retrieves failed-job logs as data, redacts/parses them, optionally uses bounded DeepSeek analysis, and publishes a fingerprint-deduplicated PR comment or issue plus a sanitized seven-day artifact.
+- Automatic investigations start after **Run Tests** fails or times out and use trusted default-branch code. Manual dispatch accepts a run ID and attempt. The investigator fetches failed jobs from the latest attempt and records the requested attempt separately. It redacts and parses logs, optionally uses bounded DeepSeek analysis, and creates or updates a PR comment or issue by fingerprint. [Investigator workflow](.github/workflows/agent-investigate.yaml)
 - [`.github/dependabot.yml`](.github/dependabot.yml) opens weekly Go, npm, Python, Docker, and GitHub Actions update PRs; those PRs enter the normal CI/SecOps path.
 - [`close-stale-issues-and-prs.yaml`](.github/workflows/close-stale-issues-and-prs.yaml) runs nightly or manually and marks/closes inactive issues and PRs after 30 days.
-- Every one of the 12 workflows also supports `workflow_dispatch`; manual-only inputs and conditions are shown explicitly in the diagram.
+- All 12 workflows support `workflow_dispatch`.
 
 ## Workflow source index
 
@@ -313,15 +88,6 @@ The workflow accepts `development` for manual builds, but this repository curren
 | [`agent-investigate.yaml`](.github/workflows/agent-investigate.yaml) | Failed-test investigation and sanitized reporting |
 | [`close-stale-issues-and-prs.yaml`](.github/workflows/close-stale-issues-and-prs.yaml) | Scheduled issue/PR maintenance |
 
-## Changes from the original image
-
-- Added all current SecOps workflows, policy resolution, SARIF/summary outputs, and the pre-publish container gate.
-- Added Terraform validation/plan/apply/destroy and its separate environment gate.
-- Added the real Release Please → tag → production-build relationship and all three build environment routes.
-- Added Docker Hub, the explicit `gh workflow run` handoff, GitOps commits, ArgoCD ApplicationSets, sync order, and EKS.
-- Added the failed-test investigator, Dependabot remediation loop, manual dispatches, and stale-item automation.
-- Removed `export-timing-data.yaml` / OpenTelemetry export from the current-state diagram because that workflow is not present in this repository revision.
-
 ## Local `act` behavior
 
-The workflows contain `env.ACT` guards for local execution. Docker Hub login/push, GitOps dispatch/push, SARIF upload, CodeQL analysis, and credentialed Terraform operations are skipped or adjusted locally. The diagram above describes the real GitHub-hosted pipeline rather than those local simulation shortcuts.
+The flowchart describes GitHub-hosted runs. Under `act`, guards skip or adjust Docker Hub login and push, GitOps dispatch and push, SARIF upload, CodeQL analysis, and credentialed Terraform operations.
