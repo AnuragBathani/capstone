@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="885" viewBox="0 0 1280 885" role="img" aria-labelledby="title description" font-family="Liberation Sans, Arial, sans-serif">
+<title id="title">Tests and security checks</title>
+<desc id="description">Service selection, parallel security checks, and GitHub reporting</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#536984"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="885" rx="0" fill="#ffffff" stroke="none"/>
+<text x="36" y="57" font-size="34" fill="#14243c" font-weight="700" text-anchor="start" letter-spacing="0">Tests and security checks</text>
+<polyline points="185,180 185,222" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="185,292 185,330" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="334,373 370,373" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="185,416 185,458" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="185,552 185,610" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="454,405 454,652 334,652" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="185,752 185,694" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="898,180 898,201 716,201 716,222" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="898,180 898,201 1078,201 1078,222" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="716,296 716,342" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1078,296 1078,326" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1078,420 1078,452 775,452 775,480" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1218,373 1244,373 1244,465 1142,465 1142,512" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="775,622 775,652 694,652 694,686" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="775,622 775,652 1071,652 1071,686" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="36" y="96" width="298" height="84" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="185" y="125" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Run Tests triggers</text>
+<text x="185" y="147" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Pull request or manual dispatch</text>
+<text x="185" y="166" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Main push with service or test changes</text>
+<rect x="36" y="222" width="298" height="70" rx="4" fill="#e8f5f1" stroke="#087466"/>
+<text x="185" y="254" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Filter changed service paths</text>
+<text x="185" y="276" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Go API and migrator paths are linked</text>
+<polygon points="185,330 334,373 185,416 36,373" fill="#fffbec" stroke="#78623b"/>
+<text x="185" y="379" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Any matches?</text>
+<rect x="370" y="341" width="168" height="64" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="454" y="379" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Skip matrix</text>
+<rect x="36" y="458" width="298" height="94" rx="4" fill="#e8f5f1" stroke="#087466"/>
+<text x="185" y="492" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Run the selected services</text>
+<text x="185" y="514" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Set up the toolchain and Task</text>
+<text x="185" y="533" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">task install-ci → task test</text>
+<rect x="36" y="610" width="298" height="84" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="185" y="649" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Run Tests conclusion</text>
+<text x="185" y="671" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Failure or timeout → investigator</text>
+<rect x="36" y="752" width="298" height="70" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="185" y="784" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Manual test simulation</text>
+<text x="185" y="806" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Optional synthetic Go failure</text>
+<rect x="552" y="96" width="692" height="84" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="898" y="125" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">SecOps triggers</text>
+<text x="898" y="147" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Pull request, push to main, or a manual dispatch</text>
+<text x="898" y="166" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Security Baseline filters pushes to main.</text>
+<rect x="584" y="222" width="264" height="74" rx="4" fill="#fcf1df" stroke="#8b510c"/>
+<text x="716" y="256" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Security Baseline</text>
+<text x="716" y="278" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Validate the central YAML policy</text>
+<rect x="584" y="342" width="264" height="62" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="716" y="379" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Show policy dashboard</text>
+<rect x="928" y="222" width="300" height="74" rx="4" fill="#fcf1df" stroke="#8b510c"/>
+<text x="1078" y="256" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Resolve each scan policy</text>
+<text x="1078" y="278" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Enabled · enforcement · severity</text>
+<polygon points="1078,326 1218,373 1078,420 938,373" fill="#fffbec" stroke="#78623b"/>
+<text x="1078" y="379" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Scanner enabled?</text>
+<rect x="1040" y="512" width="204" height="62" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="1142" y="549" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Skip scanner</text>
+<rect x="530" y="480" width="490" height="142" rx="4" fill="#fcf1df" stroke="#8b510c"/>
+<text x="775" y="519" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Run independent security scans</text>
+<text x="775" y="541" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Gitleaks for secrets · CodeQL for Go, JS/TS, and Python</text>
+<text x="775" y="560" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Trivy lockfiles and Go govulncheck for dependencies</text>
+<text x="775" y="579" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Trivy config for Dockerfiles, Terraform, and Argo CD</text>
+<text x="775" y="598" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Kubernetes charts use rendered production values.</text>
+<rect x="530" y="686" width="328" height="76" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="694" y="721" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">GitHub Code scanning</text>
+<text x="694" y="743" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">CodeQL and Trivy SARIF</text>
+<rect x="898" y="686" width="346" height="76" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="1071" y="721" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Workflow reports</text>
+<text x="1071" y="743" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Logs, summaries, and the Gitleaks artifact</text>
+<text x="352" y="364" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">No</text>
+<text x="210" y="441" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Yes</text>
+<text x="919" y="442" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Yes</text>
+<text x="1192" y="455" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">No</text>
+<text x="530" y="797" font-size="15" fill="#475a72" font-weight="400" text-anchor="start" letter-spacing="0">Enabled scans use warn mode. Trivy reports HIGH and CRITICAL at the current severity floor.</text>
+<text x="530" y="821" font-size="15" fill="#475a72" font-weight="400" text-anchor="start" letter-spacing="0">Trivy can gate on findings. CodeQL publishes alerts and can fail on action errors in block mode.</text>
+<text x="36" y="861" font-size="15" fill="#475a72" font-weight="400" text-anchor="start" letter-spacing="0">GitHub repository rulesets determine which status checks are required for a merge.</text>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="985" viewBox="0 0 1280 985" role="img" aria-labelledby="title description" font-family="Liberation Sans, Arial, sans-serif">
+<title id="title">Release and image publishing</title>
+<desc id="description">Versioning, build triggers, the image security gate, and the GitOps handoff</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#536984"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="985" rx="0" fill="#ffffff" stroke="none"/>
+<text x="36" y="57" font-size="34" fill="#14243c" font-weight="700" text-anchor="start" letter-spacing="0">Release and image publishing</text>
+<polyline points="296,134 350,134" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="635,134 688,134" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="868,134 922,134" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1073,172 1073,242" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="207,318 207,342 560,342 560,375" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,318 640,375" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1073,318 1073,342 720,342 720,375" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,459 640,501" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,577 640,612" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="465,659 221,659 221,752" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="406,795 436,795" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="604,845 604,863 221,863 221,885" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="604,845 604,885" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="815,659 883,659 883,863 690,863 690,885" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="772,917 916,917" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="36" y="96" width="260" height="76" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="166" y="131" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Main push or dispatch</text>
+<text x="166" y="153" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Release Please entry</text>
+<rect x="350" y="96" width="285" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="492" y="131" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Release Please</text>
+<text x="492" y="153" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Opens version and changelog PRs</text>
+<rect x="688" y="96" width="180" height="76" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="778" y="140" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Merge release PR</text>
+<rect x="922" y="96" width="302" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="1073" y="121" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Publish service release tag</text>
+<text x="1073" y="143" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Release Please runs again on main</text>
+<text x="1073" y="162" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">service@X.Y.Z</text>
+<rect x="36" y="242" width="342" height="76" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="207" y="277" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Main push with service changes</text>
+<text x="207" y="299" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Changed services → staging</text>
+<rect x="469" y="242" width="342" height="76" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="640" y="277" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Manual image build</text>
+<text x="640" y="299" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Selected service → development</text>
+<rect x="902" y="242" width="342" height="76" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="1073" y="277" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Matching service tag pushed</text>
+<text x="1073" y="299" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Tagged service → production</text>
+<rect x="450" y="375" width="380" height="84" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="404" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Select service matrix and image tags</text>
+<text x="640" y="426" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Release version or extended version with SHA</text>
+<text x="640" y="445" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Manual version override is optional</text>
+<rect x="450" y="501" width="380" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="536" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Build and load the local image</text>
+<text x="640" y="558" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Buildx · linux/amd64</text>
+<polygon points="640,612 815,659 640,706 465,659" fill="#fffbec" stroke="#78623b"/>
+<text x="640" y="665" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Image scan enabled?</text>
+<rect x="36" y="752" width="370" height="86" rx="4" fill="#fcf1df" stroke="#8b510c"/>
+<text x="221" y="782" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Scan the loaded image with Trivy</text>
+<text x="221" y="804" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Upload SARIF to Code scanning</text>
+<text x="221" y="823" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Run the severity and policy gate</text>
+<polygon points="604,745 772,795 604,845 436,795" fill="#fffbec" stroke="#78623b"/>
+<text x="604" y="792" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Gate passed?</text>
+<text x="604" y="814" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Warn findings pass</text>
+<rect x="36" y="885" width="370" height="64" rx="4" fill="#fbecee" stroke="#a3383e"/>
+<text x="221" y="923" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Halt before push</text>
+<rect x="436" y="885" width="336" height="64" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="604" y="923" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Push image to Docker Hub</text>
+<rect x="916" y="885" width="328" height="64" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="1080" y="914" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Dispatch GitOps</text>
+<text x="1080" y="936" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Service · version · environment</text>
+<text x="344" y="650" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Yes</text>
+<text x="364" y="855" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Blocked or scan error</text>
+<text x="630" y="873" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Yes</text>
+<text x="802" y="852" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">No · skip scan</text>
+</svg>

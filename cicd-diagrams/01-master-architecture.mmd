@@ -1,49 +1,41 @@
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 70}, "themeVariables": {"fontSize": "20px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
-flowchart LR
-    PR["Pull request"]
-    CI["CI<br/>Tests + SecOps<br/>Terraform checks"]
-    REVIEW["Review +<br/>required checks"]
-    MAIN["Merge / push<br/>to main"]
-    VERIFY["Main-branch<br/>tests + SecOps"]
-    RELEASE["Release Please<br/>→ service tag"]
-    BUILD["Build +<br/>image scan"]
-    HUB[("Docker Hub")]
-    DELIVERY["GitOps tag update<br/>→ ArgoCD sync"]
-    EKS[("AWS EKS")]
-
-    MANUAL["Manual dispatch"]
-    TFOPS["Terraform<br/>apply / destroy"]
-    AI["AI failure<br/>investigator"]
-    REPORT["PR comment<br/>or issue"]
-    DEPENDABOT["Weekly<br/>Dependabot"]
-    CRON["Nightly schedule"]
-    STALE["Stale-issue<br/>automation"]
-
-    PR --> CI --> REVIEW -->|"approved merge"| MAIN
-    MAIN --> VERIFY
-    MAIN --> RELEASE
-    MAIN -->|"changed services<br/>staging"| BUILD
-    RELEASE -->|"release version<br/>production"| BUILD
-    MANUAL -->|"development"| BUILD
-    BUILD --> HUB --> DELIVERY --> EKS
-    MANUAL -->|"direct update"| DELIVERY
-    MANUAL -->|"plan / apply / destroy"| TFOPS --> EKS
-
-    CI -->|"failed Run Tests"| AI --> REPORT
-    VERIFY -->|"failed Run Tests"| AI
-    MANUAL -->|"investigate run ID"| AI
-
-    DEPENDABOT -->|"update PR"| PR
-    CRON --> STALE
-
-    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
-    classDef ci fill:#ECFDF5,stroke:#10B981,color:#065F46,stroke-width:2px;
-    classDef cd fill:#EEF2FF,stroke:#6366F1,color:#3730A3,stroke-width:2px;
-    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
-    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
-
-    class PR,MAIN,MANUAL,CRON event;
-    class CI,REVIEW,VERIFY ci;
-    class RELEASE,BUILD,HUB,DELIVERY cd;
-    class TFOPS,EKS infra;
-    class AI,REPORT,DEPENDABOT,STALE output;
+%% Generated from diagram_specs.py.
+%% Capstone Pipeline Overview
+flowchart TB
+    dependabot["Weekly Dependabot<br/>Opens update PRs"]:::event
+    pr["Pull request"]:::event
+    main["Push to main"]:::event
+    checks["Run Tests + SecOps<br/>Path filters where configured"]:::ci
+    agent["Failure investigator<br/>DeepSeek when needed<br/>PR comment or issue"]:::agent
+    terraform["Terraform validate + plan<br/>Matching infrastructure changes"]:::infra
+    release["Release Please<br/>Tags merged release PRs"]:::delivery
+    tag["Release tag pushed<br/>Production build"]:::event
+    build["Build and publish<br/>Trivy scan → Docker Hub"]:::delivery
+    gitops["GitOps update<br/>Set Helm tag on main"]:::delivery
+    deploy["Argo CD → EKS<br/>Staging or production"]:::delivery
+    manual["Manual dispatch"]:::event
+    choice["Run selected workflow<br/>Tests / SecOps, Release Please, GitOps update, investigator, or stale cleanup<br/>Image build → development image in Docker Hub<br/>Terraform → plan, or apply / destroy through production-infra"]:::ci
+    nightly["Nightly schedule"]:::event
+    stale["Label or close stale issues and PRs"]:::ci
+    dependabot --> pr
+    pr -. "Merge to main" .-> main
+    pr --> checks
+    main --> checks
+    pr --> terraform
+    main --> terraform
+    checks -->|"Run Tests fails / times out"| agent
+    main --> release
+    release --> tag
+    tag --> build
+    main -->|"Service changes → staging"| build
+    build --> gitops
+    gitops --> deploy
+    manual --> choice
+    nightly --> stale
+    classDef event fill:#eaf3fd,stroke:#315b86,color:#14243c;
+    classDef ci fill:#e8f5f1,stroke:#087466,color:#14243c;
+    classDef security fill:#fcf1df,stroke:#8b510c,color:#14243c;
+    classDef delivery fill:#edf0fc,stroke:#4b51a8,color:#14243c;
+    classDef infra fill:#f3edfa,stroke:#704f9d,color:#14243c;
+    classDef agent fill:#faedf5,stroke:#8d3a68,color:#14243c;
+    classDef output fill:#e9f1f8,stroke:#335e81,color:#14243c;
+    classDef stop fill:#fbecee,stroke:#a3383e,color:#14243c;

@@ -33,10 +33,11 @@ so anything added there is picked up automatically.
 
 ## Ordering
 
-Sync waves encode real dependencies, not preferences:
+The Argo CD manifests annotate Applications with the intended order:
 
 | Wave | What | Why |
 |---:|---|---|
+| -20 | Cluster configuration | The gp3 StorageClass serves PostgreSQL volumes |
 | -10 | CloudNativePG operator, HAProxy | CRDs and the ingress class must exist first |
 | 0 | postgres Cluster | apps crash-loop until the database answers |
 | 1 | api-golang, api-node, client-react | |
@@ -45,6 +46,9 @@ Sync waves encode real dependencies, not preferences:
 Within `api-golang`, two **PreSync** hooks run before any pod rolls: the migration
 Secret (wave 1), then the migration Job (wave 2). ArgoCD blocks the sync until the
 Job succeeds.
+
+The generated Applications reconcile independently. The Go API’s PreSync sequencing
+applies within that Application. [Argo CD Application health](https://argo-cd.readthedocs.io/en/stable/operator-manual/health/#argocd-app)
 
 > Migration hooks were `kluctl.io/hook: pre-deploy`. ArgoCD ignores that annotation
 > completely, so it had to be respelled as `argocd.argoproj.io/hook: PreSync`.

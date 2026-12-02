@@ -1,190 +1,198 @@
-# Capstone – GitHub Actions Course Project
+# Capstone
 
-This repository contains the capstone project for the [DevOps Directive GitHub Actions course](https://github.com/sidpalas/devops-directive-github-actions-course). Top-level directories include .github/ (workflows, composite actions, and config), services/ (the microservices), deploy/kubernetes/, utils/, plus a root Taskfile.yaml used by many workflows.  ￼
+**A full-stack demo with an end-to-end delivery pipeline.** A React dashboard shows the database time and request counts from Go and Node.js APIs backed by PostgreSQL. The same repository tests and scans changes in GitHub Actions, publishes container images, deploys them to Amazon EKS with Argo CD, and investigates failed test runs.
 
----
+[Quickstart](#quickstart) · [Architecture](#architecture) · [Project structure](#project-structure) · [Testing](#testing) · [CI/CD and security](#cicd-and-security) · [Deploy to AWS](#deploy-to-aws) · [Contributing](#contributing)
 
-## Repo structure
+![Capstone dashboard showing database time and request counts for the Go and Node.js APIs](readme-assets/screenshot.png)
+
+## Quickstart
+
+You’ll need **Docker**, **Go 1.19+**, **Node.js 24**, and **npm 11**. Start each long-running process in its own terminal. Run the commands from the repository root unless the block changes directories.
+
+### 1. Clone the repository and start PostgreSQL
 
 ```bash
+git clone https://github.com/AnuragBathani/capstone.git
+cd capstone
+
+docker run --rm -d --name capstone-postgres \
+  -e POSTGRES_PASSWORD=foobarbaz \
+  -p 127.0.0.1:5432:5432 \
+  --mount "type=bind,source=$PWD/services/other/api-golang-migrator/migrations/000001_create_users_table.up.sql,target=/docker-entrypoint-initdb.d/01-create-request.sql,readonly" \
+  postgres:16.3-alpine
+
+docker exec capstone-postgres pg_isready -h 127.0.0.1 -U postgres
+```
+
+Repeat the last command until PostgreSQL accepts connections. The container runs the mounted SQL migration during database initialization.
+
+### 2. Start the APIs
+
+**Go API** on port 8000
+
+```bash
+cd services/go/api-golang
+DATABASE_URL=postgres://postgres:foobarbaz@localhost:5432/postgres go run .
+```
+
+**Node.js API** on port 3000
+
+```bash
+cd services/node/api-node
+npm ci
+DATABASE_URL=postgres://postgres:foobarbaz@localhost:5432/postgres npm run dev
+```
+
+### 3. Start the dashboard and verify the stack
+
+```bash
+cd services/react/client-react
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints, usually `http://localhost:5173`. The dashboard should show a timestamp and request count for each API. Refresh it to see both counts increase, or call the APIs through Vite’s proxy from another terminal. If Vite selects a different port, use it in the commands below.
+
+```bash
+curl -fsS http://localhost:5173/api/golang/
+curl -fsS http://localhost:5173/api/node/
+```
+
+### 4. Generate traffic (optional)
+
+With Python and Poetry installed, send one request per second to the local Go API and refresh the dashboard to see its count rise.
+
+```bash
+cd services/python/load-generator-python
+poetry install --no-root
+API_URL=http://localhost:8000/ DELAY_MS=1000 poetry run python main.py
+```
+
+Stop each process with Ctrl+C and run `docker stop capstone-postgres` to remove the temporary database container.
+
+## Architecture
+
+The React client requests both APIs through same-origin routes. Vite proxies them locally, and HAProxy routes them on EKS. Each API records its requests in the shared PostgreSQL `request` table and returns the database time and its own count. The Python load generator calls an API directly.
+
+| Default local route                    | Behavior                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `GET :5173/`                           | Serves the React dashboard                                                |
+| `GET :5173/api/golang/` → `GET :8000/` | Records a Go request and returns `api`, `currentTime`, and `requestCount` |
+| `GET :5173/api/node/` → `GET :3000/`   | Records a Node.js request and returns the same fields                     |
+| `GET :8000/ping`, `GET :3000/ping`     | Checks the Go and Node.js APIs                                            |
+
+### Runtime configuration
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` or `DATABASE_URL_FILE` | Go and Node.js APIs | PostgreSQL connection string or a file containing it |
+| `PORT` | Go and Node.js APIs | Listen port. Defaults to `8000` for Go and `3000` for Node.js |
+| `API_URL` | Python load generator | Required target URL |
+| `DELAY_MS` | Python load generator | Delay between requests in milliseconds. Defaults to `1000` |
+
+## Project structure
+
+```text
 .
-├── .github/
-│   ├── actions/                # Composite actions (e.g., setup-dependencies)
-│   ├── utils/                  # release-please config, file-filters, etc.
-│   └── workflows/              # All workflow YAML files listed above
-├── deploy/
-│   ├── argocd/                 # ArgoCD Applications (app-of-apps)
-│   ├── charts/                 # Helm chart per service
-│   └── kubernetes/             # legacy Civo provisioning Taskfile
-├── infra/
-│   └── terraform/              # AWS VPC + EKS (see infra/terraform/README.md)
 ├── services/
-│   ├── go/api-golang
-│   ├── node/api-node
-│   ├── python/load-generator-python
-│   ├── react/client-react
-│   └── other/api-golang-migrator
-├── utils/                      # Helper scripts/tasks
-├── Taskfile.yaml               # Shared task definitions used inside workflows
-└── readme-assets/
+│   ├── go/api-golang/                     # Go API and Go tests
+│   ├── node/api-node/                     # Node.js API and Jest tests
+│   ├── react/client-react/                # React source, static assets, and Jest tests
+│   ├── python/load-generator-python/      # Traffic generator and pytest tests
+│   └── other/api-golang-migrator/
+│       └── migrations/                   # PostgreSQL schema migrations
+├── agents/devops-ci/
+│   ├── src/devops_ci/                     # CI Failure Investigator package
+│   └── tests/                             # Investigator tests and log fixtures
+├── .github/
+│   ├── workflows/                         # Tests, security scans, builds, and releases
+│   ├── actions/                           # Shared GitHub Actions
+│   └── security/                          # Scanner policies and documentation
+├── deploy/
+│   ├── charts/                            # Helm charts and environment values
+│   └── argocd/                            # Argo CD applications and bootstrap manifest
+├── infra/terraform/                       # AWS VPC, EKS, and Terraform state bootstrap
+├── cicd-diagrams/                          # Pipeline diagrams and diagram sources
+├── readme-assets/                          # Dashboard screenshot and other README images
+└── Taskfile.yaml                           # Root entry point for shared development tasks
 ```
 
----
+## Testing
 
-## Workflows Overview
-
-![](./readme-assets/workflow-diagram.jpg)
-
-1. **Run Tests** – .github/workflows/test.yaml
-
-    Triggers on push to main (only when files in services/** change), on any pull_request, and via workflow_dispatch. It uses dorny/paths-filter to detect changed services and fans out a matrix job to run tests per service using the local composite action ./.github/actions/setup-dependencies.  ￼
-
-2. **Build and Push Container Images** – .github/workflows/build-push.yaml
-
-    Runs on:
-      •	push to main (builds changed services),
-      •	tagged releases matching **@[0-9]*.[0-9]*.[0-9]*, and
-      •	manual workflow_dispatch (with service and optional version inputs).
-
-    It logs into Docker Hub, sets up QEMU/Buildx, computes version & image tags via task commands, and pushes images. It then triggers the deploy workflow (update-gitops-manifests.yaml) with gh workflow run, but skips that step when running locally by checking env.ACT.  ￼
-
-3. **Update GitOps Manifests** – .github/workflows/update-gitops-manifests.yaml
-
-    Manual only (workflow_dispatch) with inputs for service, version, image_tag, and target environment (development, staging, production). A concurrency group prevents manifest races per service/environment. It updates tags via task utils:update-image-tags-service and commits/pushes changes (again skipping the push when env.ACT is set).  ￼
-
-4. **Release Please** – .github/workflows/release-please.yaml
-
-    Runs on push to main and manually. Uses googleapis/release-please-action with a PAT to open PRs and tag releases across multiple packages defined in .github/utils/release-please-config.json and .github/utils/.release-please-manifest.json.  ￼
-
-5. **Close Stale Issues and PRs** – .github/workflows/close-stale-issues-and-prs.yaml
-
-    Nightly cron (0 0 * * *) + manual trigger, using actions/stale to label/close inactive issues and PRs.  ￼
-
-6. **Security Baseline** – .github/workflows/security-baseline.yaml
-
-    Runs on pull_request, push to main, and manual trigger. It validates the *schema* of `.github/security/security-gates.yaml` (required keys, valid enforcement values, no contradictory `block` + `disabled` entries) and publishes a live enable/enforce dashboard to the job summary.
-
-7. **Secret Scan** – .github/workflows/secret-scan.yaml
-
-    Runs on pull_request, push to main, and manual trigger. Scans the repository with Gitleaks, gated by policy.
-
-8. **SAST** – .github/workflows/sast.yaml
-
-    CodeQL across Go, JavaScript/TypeScript, and Python with the `security-extended` query suite. Results publish to **Security → Code scanning**.
-
-9. **Dependency Scan** – .github/workflows/dependency-scan.yaml
-
-    Trivy filesystem scan across `go.sum`, both `package-lock.json` files, and `poetry.lock`, plus `govulncheck` for the Go service (reachability-aware, and catches stdlib vulnerabilities a lockfile scan cannot see). Paired with `.github/dependabot.yml` for automated remediation PRs.
-
-10. **IaC Scan** – .github/workflows/iac-scan.yaml
-
-    Trivy misconfiguration scanning over the Kubernetes manifests, all five Dockerfiles, and the Terraform under `infra/terraform/`.
-
-11. **Terraform** – .github/workflows/terraform.yaml
-
-    `fmt` and `validate` on every PR with no credentials; `plan` against real state on PRs and pushes to main; `apply`/`destroy` only via manual dispatch behind the `production-infra` environment.
-
-12. **Agent Failure Investigator** – .github/workflows/agent-investigate.yaml
-
-    Starts after `Run Tests` completes with failure/timeout, retrieves only failed-job logs through the GitHub API, redacts and parses evidence, and uses bounded DeepSeek tool calls for ambiguous failures. Publishes one fingerprint-deduplicated PR comment (or an issue for no-PR failures), with deterministic fallback reports and sanitized artifacts. It never executes failed-PR code or modifies source. Supports manual investigation by run ID. For GitHub-only validation, manually dispatch `Run Tests` with `simulate_agent_failure: true`. See `agents/devops-ci/README.md`.
-
-### How the Pieces Fit Together
-1.	PR or push to main → Run Tests.
-2.	If main changes or a tag is pushed → Build & Push Container Images builds and publishes images, then triggers…
-3.	Update GitOps Manifests to roll out the new tag to the chosen environment.
-4.	Release Please automates versioning/changelogs across all services.
-5.	Close Stale Issues and PRs keeps the project tidy.
-
----
-
-## Security
-
-Six scanner categories run on every PR in **warn mode** — they report HIGH and CRITICAL findings that have a fix available, but **do not block delivery**:
-
-| Category | Tool | Gate |
-|---|---|---|
-| SAST | CodeQL (Go, JS/TS, Python) | `sast.yaml` |
-| Secret | Gitleaks | `secret-scan.yaml` |
-| Dependency / SCA | Trivy `fs` + govulncheck | `dependency-scan.yaml` |
-| IaC / misconfiguration | Trivy `config` | `iac-scan.yaml` |
-| Terraform | Trivy `config` | `iac-scan.yaml` |
-| Container image | Trivy `image` | inside `build-push.yaml`, **before** the push |
-
-### Policy as code
-
-`.github/security/security-gates.yaml` is the single source of truth. Every workflow
-reads it at runtime via the `.github/actions/security-policy` composite action and
-honours `enabled` / `enforcement` / `block_on_severity`. Moving a gate from `block` to
-`warn`, or disabling it, is a one-line edit to that file — no workflow changes.
-
-`Security Baseline` validates the policy's schema on every PR and renders the current
-enable/enforce matrix into the job summary.
-
-All checks are currently `enforcement: "warn"`: findings are surfaced in job summaries and
-**Security → Code scanning**, but no scanner fails a build. Flipping a check to `"block"`
-is a one-line edit to `security-gates.yaml`. Malfunctions still fail — an invalid policy
-file, or a manifest that will not parse — so a green pipeline cannot mean "the scan
-quietly did nothing".
-
-### Two things worth knowing
-
-- **The container scan runs before the push.** `build-push.yaml` builds with
-  `load: true, push: false` and scans the local image first, so findings are known before
-  anything is published. In warn mode the push still proceeds; set `container_scan` to
-  `enforcement: "block"` and the scan becomes a true gate that stops the push.
-
-- **Templated manifests break naive IaC scanning.** A chart template
-  (`replicas: {{ .Values.replicaCount }}`) is not valid YAML, so a scanner pointed at
-  `deploy/` skips it *silently*. `iac-scan.yaml` runs `helm template` first and asserts
-  every rendered file parses — so it scans exactly what ArgoCD applies.
-
-Accepted findings live in `.trivyignore` and require a justification and an expiry date.
-Full details, and the deferred hardening backlog, are in
-[`.github/security/README.md`](.github/security/README.md).
-
----
-
-## Iterating Locally with act
-
-To run workflows locally with act (https://github.com/nektos/act), there are Taskfiles and event configurations located in `.github/workflows/<NAME_OF_WORKFLOW>`
-
-For example to run the `test` workflow:
+With Task installed, run these commands from the repository root to install dependencies and test the Go API using the same tasks as CI. Use the corresponding prefix from the table for the service you changed.
 
 ```bash
-➜  capstone git:(main) ✗ cd .github/workflows/test
-➜  test git:(main) ✗ task trigger-workflow 
-task: [trigger-workflow] act pull_request \
-  --container-architecture linux/amd64 \
-  -s GITHUB_TOKEN="<GITHUB_TOKEN>" \
-  -e <PATH_TO_EVENT_JSON> \
-  -P ubuntu-24.04=catthehacker/ubuntu:act-22.04 \
-  --directory ../../.. \
-  -W .github/workflows/test.yaml
+task api-golang:install-ci
+task api-golang:test
 ```
 
-The security workflows have harnesses too: `.github/workflows/{sast,dependency-scan,iac-scan,secret-scan}`.
+| Component | Task prefix | Test command from its own directory |
+| --- | --- | --- |
+| Go API | `api-golang` | `go test ./test -v` |
+| Node.js API | `api-node` | `npm test` (Jest) |
+| React client | `client-react` | `npm test` (Jest) |
+| Python load generator | `load-generator-python` | `poetry run pytest` |
 
-### Docker 28+ workaround
-
-act copies its runner payload into `/var/run/act`, but `/var/run` is a symlink to `/run`
-in the `catthehacker` images, and Docker 28 refuses tar extraction through a symlink:
-
-```
-failed to copy content to container: Error response from daemon: mkdirat var/run: file exists
-```
-
-This is an act/Docker incompatibility, not a problem with the workflows. Build a runner
-image with a real `/var/run` and point act at it:
+Run `npm run build` in `services/react/client-react/` to produce the Vite build in `dist/`. For the investigator’s offline tests, use Python 3.11+ and run the following from the repository root.
 
 ```bash
-printf 'FROM catthehacker/ubuntu:act-22.04\nRUN rm -f /var/run && mkdir -p /var/run\n' > /tmp/Dockerfile
-DOCKER_BUILDKIT=0 docker build -t act-runner-patched:22.04 /tmp
-act workflow_dispatch -P ubuntu-24.04=act-runner-patched:22.04 --pull=false -W .github/workflows/iac-scan.yaml
+python3 -m venv .venv
+.venv/bin/python -m pip install -e './agents/devops-ci[dev]'
+.venv/bin/python -m pytest agents/devops-ci/tests
+.venv/bin/devops-ci evaluate-parsers
 ```
 
-### What does not run under act
+## CI/CD and security
 
-`CodeQL` analysis and every `upload-sarif` step are guarded by `if: ${{ !env.ACT }}` —
-they need GitHub-hosted infrastructure. Locally you get the policy resolution and the
-scanners; SARIF ingest only exercises on a real runner.
+[![Capstone pipeline from pull request checks through staging, production, and failure investigation](cicd-diagrams/01-master-architecture.png)](cicd-diagrams/01-master-architecture.svg)
 
+| Event | What happens |
+| --- | --- |
+| Open or update a pull request | GitHub Actions detects changed service paths, tests the affected services, and runs security checks. Infrastructure changes also trigger Terraform validation and planning when credentials are available. |
+| Push service changes to `main` | GitHub Actions builds and scans images for the affected services, publishes them to Docker Hub, and commits the new staging tags to Helm values. |
+| Merge a Release Please PR | Release Please updates versions and changelogs and creates service tags. Those tags trigger image publication and GitOps updates for production. |
+| The **Run Tests** workflow fails or times out | The CI Failure Investigator gathers failed-job evidence and publishes a diagnosis. |
+
+Argo CD watches `main` and reconciles the Helm values on EKS. The Go API chart runs the SQL migrator as an Argo CD PreSync Job before its rollout. [Deployment flowchart](cicd-diagrams/06-argocd-and-runtime.svg) · [Workflow reference](EXTENDED-CICD-PIPELINE.md) · [All diagrams](cicd-diagrams/README.md)
+
+### Security checks
+
+CodeQL analyzes source, Gitleaks checks for secrets, and Trivy and `govulncheck` check dependencies. Trivy also scans rendered Helm manifests, Dockerfiles, Terraform, and built images before publication. The checked-in policy runs scanners in **warn mode**, so findings are reported while the pipeline can continue. Set required merge checks separately in GitHub branch protection or rulesets. [Security policy](.github/security/security-gates.yaml) · [Security workflow guide](.github/security/README.md)
+
+### CI failure investigation
+
+The investigator downloads failed-job logs, redacts sensitive values, and extracts errors with deterministic parsers. For ambiguous failures it can use bounded DeepSeek analysis when configured. It updates a PR comment or, for a run without a PR, a GitHub issue. Check the investigation run for its job summary and sanitized artifact. [Setup and verification](agents/devops-ci/README.md)
+
+## Deploy to AWS
+
+The deployment assumes an AWS account, Terraform, the AWS CLI, and `kubectl`. Terraform provisions the VPC and EKS cluster and installs Argo CD and the AWS Load Balancer Controller. The Terraform workflow validates and plans infrastructure changes. Apply and destroy are available through manual dispatch using the `production-infra` GitHub environment. [Terraform setup and state bootstrap](infra/terraform/README.md)
+
+1. **Configure the GitHub workflows.** Use `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` for image publishing, `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` for release and GitOps operations, and `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `TF_STATE_BUCKET` for Terraform. The investigator uses the GitHub token and optionally `DEEPSEEK_API_KEY`. For a fork, update the Argo CD repository URLs and the image repositories in the service Taskfiles and Helm values.
+2. **Prepare the environments.** On a shared cluster, set `ingress.host` in the React, Go API, and Node.js API values to a distinct hostname for each environment. The checked-in staging values inherit the production database and load-generator targets. Set each staging API’s `database.host` to the PostgreSQL service in `postgres-staging` and the staging load generator’s `target.apiUrl` to the API service in `demo-app-staging`. The charts include demo database credentials. Supply managed credentials for a shared deployment. [Helm and Argo CD configuration](deploy/README.md)
+3. **Bootstrap Argo CD.** Once Terraform is applied and your kubeconfig points to the EKS cluster, apply the root Application. Argo CD installs HAProxy and CloudNativePG and reconciles the application workloads.
+
+   ```bash
+   kubectl apply -f deploy/argocd/root.yaml
+   kubectl get applications -n argocd
+   kubectl get svc -n haproxy-ingress
+   ```
+
+4. **Verify the rollout.** Check the applications’ sync and health status in Argo CD. Open the configured ingress hostname and confirm the dashboard shows both API responses. The HAProxy service’s external address is the load balancer address.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The dashboard loads but an API result fails | Confirm both APIs are running on ports `8000` and `3000`. Call the API’s `/` directly with `curl` to distinguish an API or database error from a proxy error. |
+| An API reports a missing `request` table | Check `docker logs capstone-postgres` for migration output and confirm the SQL bind mount points to the file in this checkout. |
+| An Argo CD sync stalls at the migration | Inspect the Go API’s PreSync Job logs and check that the CloudNativePG cluster is ready and reachable from the application namespace. |
+| An image is published without a rollout | Check the target environment’s tag in Helm values and the Argo CD sync status. Manual image builds target `development`, while the checked-in ApplicationSets cover staging and production. |
+
+## Contributing
+
+Run the tests for the services you changed, use Conventional Commit subjects such as `fix(api-node): handle database errors`, and open a pull request describing the change and how you verified it. Include screenshots for visible UI changes. [Contributor guide](AGENTS.md)
+
+## License and credits
+
+Capstone builds on the DevOps Directive GitHub Actions course. The repository license permits personal, educational, and other non-commercial use of the code. See the license for the full terms. [Course repository](https://github.com/sidpalas/devops-directive-github-actions-course) · [License](LICENSE)

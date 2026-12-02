@@ -1,34 +1,41 @@
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 48, "rankSpacing": 62}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
+%% Generated from diagram_specs.py.
+%% CI failure investigation
 flowchart TB
-    subgraph TRIGGERS["Investigation triggers"]
-        direction LR
-        FAILED["Run Tests completed<br/>failure or timed_out"]
-        MANUAL["Manual dispatch<br/>run ID + attempt"]
-    end
-
-    AGENT["Trusted default-branch agent<br/>Failed PR code is never executed"]
-    LOGS["Fetch failed-job logs<br/>through GitHub API"]
-    PARSE["Redact secrets<br/>Parse failure evidence"]
-    ANALYZE["Deterministic diagnosis<br/>Bounded DeepSeek analysis<br/>only for ambiguous failures"]
-    FINGERPRINT["Fingerprint the failure<br/>Deduplicate publication"]
-
-    COMMENT["One PR comment<br/>or issue for non-PR failures"]
-    ARTIFACT[("Sanitized investigation<br/>JSON + Markdown + tool trace<br/>7-day retention")]
-
-    FAILED --> AGENT
-    MANUAL --> AGENT
-    AGENT --> LOGS --> PARSE --> ANALYZE --> FINGERPRINT
-    FINGERPRINT --> COMMENT
-    FINGERPRINT --> ARTIFACT
-
-    NOTE["Scope: Run Tests failures<br/>Read-only source analysis<br/>No source modification"]
-
-    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
-    classDef agent fill:#FDF2F8,stroke:#EC4899,color:#9D174D,stroke-width:2px;
-    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
-    classDef control fill:#FFFBEB,stroke:#F59E0B,color:#92400E,stroke-width:2px;
-
-    class FAILED,MANUAL event;
-    class AGENT,LOGS,PARSE,ANALYZE,FINGERPRINT agent;
-    class COMMENT,ARTIFACT output;
-    class NOTE control;
+    failure_event["Run Tests completion<br/>Failure or timeout<br/>Uses the default-branch investigator"]:::event
+    manual["Manual investigation<br/>Run ID + attempt input"]:::event
+    collect["Read GitHub run and latest jobs<br/>Check allowed workflow and find the PR<br/>Select up to five failed or timed-out jobs"]:::agent
+    halt["Stop without a report<br/>Disallowed workflow or zero failed jobs"]:::stop
+    evidence["Prepare failure evidence<br/>Fetch, bound, redact, and parse job logs<br/>Fingerprint the parsed failure"]:::agent
+    network_only{"Network errors only?<br/>Ignore exit-code footer"}:::decision
+    network["Deterministic network report<br/>Use parsed network and timeout evidence"]:::agent
+    fallback["Deterministic fallback<br/>Use parsed evidence for an inconclusive report"]:::agent
+    model["DeepSeek analysis<br/>Up to 6 model calls and 4 read-only tool calls<br/>PR diff, failed logs, or exact-commit source"]:::agent
+    valid{"Valid, evidenced report?"}:::decision
+    write["Write the report and clean raw logs<br/>JSON · Markdown · metadata · tool trace"]:::agent
+    publish["Publish to GitHub<br/>Write a job summary and a PR comment or issue<br/>Use the fingerprint to create or update the report"]:::output
+    artifact["Upload the report artifact<br/>Seven-day retention<br/>The upload step runs even if publishing fails."]:::output
+    failure_event --> collect
+    manual --> collect
+    collect -->|"Ineligible"| halt
+    collect --> evidence
+    evidence --> network_only
+    network_only -->|"Yes"| network
+    network_only -->|"Other failure · no key"| fallback
+    network_only -->|"Other failure · key available"| model
+    model --> valid
+    valid -->|"No or model error"| fallback
+    network --> write
+    fallback --> write
+    valid -->|"Yes"| write
+    write --> publish
+    write --> artifact
+    %% The report records the requested attempt. GitHub job retrieval uses the latest attempt for that run.
+    classDef event fill:#eaf3fd,stroke:#315b86,color:#14243c;
+    classDef ci fill:#e8f5f1,stroke:#087466,color:#14243c;
+    classDef security fill:#fcf1df,stroke:#8b510c,color:#14243c;
+    classDef delivery fill:#edf0fc,stroke:#4b51a8,color:#14243c;
+    classDef infra fill:#f3edfa,stroke:#704f9d,color:#14243c;
+    classDef agent fill:#faedf5,stroke:#8d3a68,color:#14243c;
+    classDef output fill:#e9f1f8,stroke:#335e81,color:#14243c;
+    classDef stop fill:#fbecee,stroke:#a3383e,color:#14243c;
+    classDef decision fill:#fffbec,stroke:#78623b,color:#14243c;

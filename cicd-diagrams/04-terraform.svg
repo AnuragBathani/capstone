@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="998" viewBox="0 0 1280 998" role="img" aria-labelledby="title description" font-family="Liberation Sans, Arial, sans-serif">
+<title id="title">Terraform infrastructure</title>
+<desc id="description">Validation, remote-state planning, and manually dispatched infrastructure changes</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#536984"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="998" rx="0" fill="#ffffff" stroke="none"/>
+<text x="36" y="57" font-size="34" fill="#14243c" font-weight="700" text-anchor="start" letter-spacing="0">Terraform infrastructure</text>
+<polyline points="211,174 211,199 536,199 536,224" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,174 640,224" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1069,174 1069,199 744,199 744,224" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,312 640,367" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="810,416 940,416" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,465 640,524" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="467,574 231,574 231,690" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="813,574 1049,574 1049,690" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="231,778 231,829" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="426,734 472,734" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<polyline points="1049,778 1049,826" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="854,869 641,869 641,772" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="36" y="96" width="350" height="78" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="211" y="132" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Pull request</text>
+<text x="211" y="154" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Terraform files or its workflow change</text>
+<rect x="465" y="96" width="350" height="78" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="640" y="132" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Push to main</text>
+<text x="640" y="154" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Changes under infra/terraform</text>
+<rect x="894" y="96" width="350" height="78" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="1069" y="132" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Manual dispatch</text>
+<text x="1069" y="154" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Choose plan, apply, or destroy</text>
+<rect x="445" y="224" width="390" height="88" rx="4" fill="#f3edfa" stroke="#704f9d"/>
+<text x="640" y="265" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Validate without AWS credentials</text>
+<text x="640" y="287" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">fmt -check → init -backend=false → validate</text>
+<polygon points="640,367 810,416 640,465 470,416" fill="#fffbec" stroke="#78623b"/>
+<text x="640" y="422" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Validation passed?</text>
+<rect x="940" y="382" width="304" height="68" rx="4" fill="#fbecee" stroke="#a3383e"/>
+<text x="1092" y="422" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Stop after validation failure</text>
+<polygon points="640,524 813,574 640,624 467,574" fill="#fffbec" stroke="#78623b"/>
+<text x="640" y="580" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Manual apply or destroy?</text>
+<rect x="36" y="690" width="390" height="88" rx="4" fill="#f3edfa" stroke="#704f9d"/>
+<text x="231" y="721" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Terraform plan</text>
+<text x="231" y="743" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Configure AWS credentials and init backend</text>
+<text x="231" y="762" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Use production.tfvars</text>
+<rect x="472" y="696" width="338" height="76" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="641" y="731" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Shared Terraform backend</text>
+<text x="641" y="753" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Encrypted S3 state · DynamoDB lock</text>
+<rect x="854" y="690" width="390" height="88" rx="4" fill="#f3edfa" stroke="#704f9d"/>
+<text x="1049" y="721" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">production-infra environment</text>
+<text x="1049" y="743" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Apply or destroy proceeds after configured</text>
+<text x="1049" y="762" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">GitHub protection rules are satisfied.</text>
+<rect x="36" y="829" width="390" height="80" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="231" y="866" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Publish plan excerpt</text>
+<text x="231" y="888" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">GitHub Actions job summary</text>
+<rect x="854" y="826" width="390" height="86" rx="4" fill="#f3edfa" stroke="#704f9d"/>
+<text x="1049" y="856" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Apply or destroy</text>
+<text x="1049" y="878" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Configure AWS and init the same backend</text>
+<text x="1049" y="897" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">VPC, EKS, Argo CD, and the AWS LB controller</text>
+<text x="873" y="407" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">No</text>
+<text x="664" y="499" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Yes</text>
+<text x="343" y="564" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">PR, main push, or manual plan</text>
+<text x="935" y="564" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Manual apply or destroy</text>
+<text x="36" y="953" font-size="15" fill="#475a72" font-weight="400" text-anchor="start" letter-spacing="0">The plan job publishes an excerpt. Apply creates its own plan when it runs.</text>
+<text x="36" y="976" font-size="15" fill="#475a72" font-weight="400" text-anchor="start" letter-spacing="0">A separate bootstrap module creates the remote state bucket and lock table.</text>
+</svg>

@@ -1,167 +1,202 @@
-#!/usr/bin/env python3
-"""Render the Mermaid diagram pack with its shared theme and PNG titles."""
+"""Generate the Capstone diagram pack from diagram_specs.py."""
 
 import argparse
-import json
-import shutil
-import subprocess
-import sys
-import tempfile
-from dataclasses import dataclass
+from html import escape
 from pathlib import Path
 
-try:
-    from PIL import Image, ImageDraw, ImageFont
-except ImportError as exc:
-    raise SystemExit("Pillow is required: python3 -m pip install Pillow") from exc
+from diagram_specs import DIAGRAMS
+
+WIDTH = 1280
+INK = "#14243c"
+MUTED = "#475a72"
+LINE = "#536984"
+PALETTE = {
+    "event": ("#315b86", "#eaf3fd"),
+    "ci": ("#087466", "#e8f5f1"),
+    "security": ("#8b510c", "#fcf1df"),
+    "delivery": ("#4b51a8", "#edf0fc"),
+    "infra": ("#704f9d", "#f3edfa"),
+    "agent": ("#8d3a68", "#faedf5"),
+    "output": ("#335e81", "#e9f1f8"),
+    "stop": ("#a3383e", "#fbecee"),
+    "decision": ("#78623b", "#fffbec"),
+}
 
 
-@dataclass(frozen=True)
-class Diagram:
-    stem: str
-    title: str
-    accent: str
-    scale: int = 2
-
-
-DIAGRAMS = (
-    Diagram("01-master-architecture", "Master CI/CD Architecture", "#4F46E5", scale=4),
-    Diagram("02-ci-and-secops", "CI and SecOps Pipeline", "#0F9F8F"),
-    Diagram("03-build-release-deploy", "Build, Release and Deployment", "#4F46E5"),
-    Diagram("04-terraform", "Terraform Infrastructure Pipeline", "#9333EA"),
-    Diagram("05-ai-investigator", "AI Failure Investigator", "#DB2777"),
-)
-
-WHITE = "#FFFFFF"
-TITLE_COLOR = "#0F172A"
-EYEBROW_COLOR = "#64748B"
-
-
-def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    """Load a dependable local font without requiring network assets."""
-    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-    candidates = (
-        Path("/usr/share/fonts/truetype/dejavu") / name,
-        Path("/usr/share/fonts/dejavu") / name,
-    )
-    for candidate in candidates:
-        if candidate.exists():
-            return ImageFont.truetype(str(candidate), size=size)
-    return ImageFont.truetype(name, size=size)
-
-
-def add_title(image_path: Path, diagram: Diagram, scale: int) -> None:
-    """Add a white header with a top-left title and a small accent rule."""
-    with Image.open(image_path) as source:
-        diagram_image = source.convert("RGB")
-
-    header_height = 76 * scale
-    margin_x = 28 * scale
-    output = Image.new(
-        "RGB",
-        (diagram_image.width, diagram_image.height + header_height),
-        WHITE,
-    )
-    output.paste(diagram_image, (0, header_height))
-    draw = ImageDraw.Draw(output)
-
-    eyebrow_font = font(10 * scale, bold=True)
-    title_font = font(25 * scale, bold=True)
-    draw.text(
-        (margin_x, 10 * scale),
-        "CAPSTONE  /  GITHUB ACTIONS",
-        font=eyebrow_font,
-        fill=EYEBROW_COLOR,
-    )
-    draw.text(
-        (margin_x, 27 * scale),
-        diagram.title,
-        font=title_font,
-        fill=TITLE_COLOR,
+def box(x, y, w, h, fill, stroke="none", radius=12):
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" '
+        f'fill="{fill}" stroke="{stroke}"/>'
     )
 
-    # A short accent line adds identity without introducing a background banner.
-    draw.rounded_rectangle(
+
+def label(x, y, value, size=16, color=INK, weight=400, anchor="start", tracking=0):
+    return (
+        f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
+        f'font-weight="{weight}" text-anchor="{anchor}" letter-spacing="{tracking}">'
+        f"{escape(value)}</text>"
+    )
+
+
+def port(card, side, offset=0):
+    x, y, w, h = card.bounds
+    return {
+        "left": (x, y + h // 2 + offset),
+        "right": (x + w, y + h // 2 + offset),
+        "top": (x + w // 2 + offset, y),
+        "bottom": (x + w // 2 + offset, y + h),
+    }[side]
+
+
+def link_points(link, cards):
+    return [
+        port(cards[link.source], link.start, link.start_offset),
+        *link.bends,
+        port(cards[link.target], link.end, link.end_offset),
+    ]
+
+
+def render_svg(diagram):
+    cards = {card.key: card for card in diagram.cards}
+    parts = [
         (
-            margin_x,
-            62 * scale,
-            margin_x + 72 * scale,
-            66 * scale,
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{diagram.height}" '
+            f'viewBox="0 0 {WIDTH} {diagram.height}" role="img" aria-labelledby="title description" '
+            'font-family="Liberation Sans, Arial, sans-serif">'
         ),
-        radius=2 * scale,
-        fill=diagram.accent,
-    )
-    output.save(image_path, format="PNG", optimize=True)
+        f'<title id="title">{escape(diagram.title)}</title>',
+        f'<desc id="description">{escape(diagram.subtitle)}</desc>',
+        "<defs>",
+        (
+            '<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" '
+            'markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">'
+            f'<path d="M0 0L10 5L0 10L2.5 5Z" fill="{LINE}"/></marker>'
+        ),
+        "</defs>",
+        box(0, 0, WIDTH, diagram.height, "#ffffff", radius=0),
+        label(36, 57, diagram.title, 34, weight=700),
+    ]
 
-
-def render(diagram: Diagram, directory: Path, scale_override: int | None) -> None:
-    """Render one Mermaid source and decorate the resulting PNG."""
-    scale = scale_override or diagram.scale
-    source = directory / f"{diagram.stem}.mmd"
-    destination = directory / f"{diagram.stem}.png"
-    theme = directory / "theme.css"
-
-    with tempfile.TemporaryDirectory(prefix="capstone-diagrams-") as temp_dir:
-        temp = Path(temp_dir)
-        puppeteer_config = temp / "puppeteer.json"
-        puppeteer_config.write_text(
-            json.dumps({"args": ["--no-sandbox", "--disable-setuid-sandbox"]})
+    for link in diagram.links:
+        points = link_points(link, cards)
+        coordinates = " ".join(f"{x},{y}" for x, y in points)
+        dash = ' stroke-dasharray="5 5"' if link.dashed else ""
+        parts.append(
+            f'<polyline points="{coordinates}" fill="none" stroke="{LINE}" '
+            f'stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"{dash}/>'
         )
-        command = (
-            "npx",
-            "-y",
-            "@mermaid-js/mermaid-cli@11.12.0",
-            "-p",
-            str(puppeteer_config),
-            "-C",
-            str(theme),
-            "-i",
-            str(source),
-            "-o",
-            str(destination),
-            "-b",
-            "white",
-            "-s",
-            str(scale),
-        )
-        subprocess.run(command, cwd=directory.parent, check=True)
 
-    add_title(destination, diagram, scale)
-    with Image.open(destination) as result:
-        width, height = result.size
-        result.verify()
-    print(f"\033[32m✓\033[0m {destination.name}: {width}x{height}")
+    for card in diagram.cards:
+        x, y, w, h = card.bounds
+        color, tint = PALETTE[card.tone]
+        text_x = x + w // 2
+        middle_y = y + h // 2
+        title_y = y + (h - 23 - 19 * len(card.lines)) // 2 + 18
+        if card.tone == "decision":
+            points = f"{text_x},{y} {x + w},{middle_y} {text_x},{y + h} {x},{middle_y}"
+            parts.append(f'<polygon points="{points}" fill="{tint}" stroke="{color}"/>')
+        else:
+            radius = 16 if card.tone == "event" else 4
+            parts.append(box(x, y, w, h, tint, color, radius=radius))
+        parts.append(label(text_x, title_y, card.title, 19, INK, 700, anchor="middle"))
+        for index, line in enumerate(card.lines):
+            parts.append(
+                label(
+                    text_x, title_y + 22 + 19 * index, line, 15, MUTED, anchor="middle"
+                )
+            )
+
+    for link in diagram.links:
+        if link.caption:
+            x, y = link.caption_at
+            parts.append(label(x, y, link.caption, 13, MUTED, 700, anchor="middle"))
+
+    for x, y, note in diagram.notes:
+        parts.append(label(x, y, note, 15, MUTED))
+
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
 
 
-def main() -> int:
+def mermaid_text(value):
+    return escape(value, quote=True).replace("|", "&#124;")
+
+
+def render_mermaid(diagram):
+    parts = [
+        "%% Generated from diagram_specs.py.",
+        "%% " + diagram.title,
+        "flowchart " + diagram.direction,
+    ]
+    for card in diagram.cards:
+        content = "<br/>".join(mermaid_text(line) for line in (card.title, *card.lines))
+        shape = f'{{"{content}"}}' if card.tone == "decision" else f'["{content}"]'
+        parts.append(f"    {card.key}{shape}:::{card.tone}")
+    for link in diagram.links:
+        arrow = "-.->" if link.dashed else "-->"
+        if link.caption:
+            caption = mermaid_text(link.caption)
+            arrow = f'-. "{caption}" .->' if link.dashed else f'-->|"{caption}"|'
+        parts.append(f"    {link.source} {arrow} {link.target}")
+    for _, _, note in diagram.notes:
+        parts.append("    %% " + note)
+    uses_decisions = any(card.tone == "decision" for card in diagram.cards)
+    for tone, (accent, soft) in PALETTE.items():
+        if tone == "decision" and not uses_decisions:
+            continue
+        parts.append(f"    classDef {tone} fill:{soft},stroke:{accent},color:{INK};")
+    return "\n".join(parts) + "\n"
+
+
+def render(diagram, output, scale, check):
+    import cairosvg
+
+    svg = render_svg(diagram)
+    outputs = {
+        "svg": svg.encode(),
+        "mmd": render_mermaid(diagram).encode(),
+        "png": cairosvg.svg2png(
+            bytestring=svg.encode(),
+            output_width=WIDTH * scale,
+            output_height=diagram.height * scale,
+        ),
+    }
+    current = True
+    for extension, content in outputs.items():
+        path = output / f"{diagram.stem}.{extension}"
+        if check:
+            if not path.exists() or path.read_bytes() != content:
+                print(f"Out of date: {path.name}")
+                current = False
+        else:
+            path.write_bytes(content)
+    if current:
+        print(f"{diagram.stem}: {WIDTH * scale} × {diagram.height * scale} PNG")
+    return current
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", choices=[diagram.stem for diagram in DIAGRAMS])
+    parser.add_argument("--scale", type=int, choices=range(1, 5), default=2)
+    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument(
-        "--only",
-        choices=[diagram.stem for diagram in DIAGRAMS],
-        help="Render only the selected diagram stem",
-    )
-    parser.add_argument(
-        "--scale",
-        type=int,
-        choices=range(1, 5),
-        metavar="1-4",
-        help="Override the default render scale (1-4)",
+        "--check", action="store_true", help="Compare generated files byte for byte"
     )
     args = parser.parse_args()
-
-    if shutil.which("npx") is None:
-        print("\033[31mError: npx is required.\033[0m", file=sys.stderr)
-        return 1
-
-    directory = Path(__file__).resolve().parent
-    selected = [d for d in DIAGRAMS if args.only in (None, d.stem)]
+    if not args.check:
+        args.output.mkdir(parents=True, exist_ok=True)
     try:
-        for diagram in selected:
-            render(diagram, directory, args.scale)
-    except subprocess.CalledProcessError as exc:
-        print(f"\033[31mMermaid rendering failed: {exc}\033[0m", file=sys.stderr)
-        return exc.returncode or 1
-    return 0
+        results = [
+            render(diagram, args.output, args.scale, args.check)
+            for diagram in DIAGRAMS
+            if args.only in (None, diagram.stem)
+        ]
+    except ModuleNotFoundError as error:
+        if error.name != "cairosvg":
+            raise
+        parser.exit(1, "Install CairoSVG with python3 -m pip install CairoSVG.\n")
+    return 0 if all(results) else 1
 
 
 if __name__ == "__main__":

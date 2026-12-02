@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="title description" font-family="Liberation Sans, Arial, sans-serif">
+<title id="title">Capstone Pipeline Overview</title>
+<desc id="description">GitHub events, workflows, and deployment handoffs</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#536984"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="800" rx="0" fill="#ffffff" stroke="none"/>
+<text x="36" y="57" font-size="34" fill="#14243c" font-weight="700" text-anchor="start" letter-spacing="0">Capstone Pipeline Overview</text>
+<polyline points="236,126 286,126" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="391,156 391,200 136,200 136,224" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<polyline points="496,126 532,126 532,166 612,166" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="236,256 532,256 532,166 612,166" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="496,126 532,126 532,274 612,274" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="236,256 532,256 532,274 612,274" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="834,166 1008,166" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="136,288 136,352" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="236,384 286,384" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="496,384 520,384 520,460 552,460" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="36,273 16,273 16,530 672,530 672,498" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="792,460 836,460" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1020,460 1064,460" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="236,618 286,618" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="236,738 286,738" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="36" y="96" width="200" height="60" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="136" y="123" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Weekly Dependabot</text>
+<text x="136" y="145" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Opens update PRs</text>
+<rect x="286" y="96" width="210" height="60" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="391" y="132" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Pull request</text>
+<rect x="36" y="224" width="200" height="64" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="136" y="262" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Push to main</text>
+<rect x="612" y="126" width="222" height="80" rx="4" fill="#e8f5f1" stroke="#087466"/>
+<text x="723" y="163" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Run Tests + SecOps</text>
+<text x="723" y="185" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Path filters where configured</text>
+<rect x="1008" y="126" width="236" height="80" rx="4" fill="#faedf5" stroke="#8d3a68"/>
+<text x="1126" y="153" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Failure investigator</text>
+<text x="1126" y="175" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">DeepSeek when needed</text>
+<text x="1126" y="194" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">PR comment or issue</text>
+<rect x="612" y="234" width="270" height="80" rx="4" fill="#f3edfa" stroke="#704f9d"/>
+<text x="747" y="271" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Terraform validate + plan</text>
+<text x="747" y="293" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Matching infrastructure changes</text>
+<rect x="36" y="352" width="200" height="64" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="136" y="381" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Release Please</text>
+<text x="136" y="403" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Tags merged release PRs</text>
+<rect x="286" y="352" width="210" height="64" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="391" y="381" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Release tag pushed</text>
+<text x="391" y="403" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Production build</text>
+<rect x="552" y="422" width="240" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="672" y="457" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Build and publish</text>
+<text x="672" y="479" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Trivy scan → Docker Hub</text>
+<rect x="836" y="422" width="184" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="928" y="457" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">GitOps update</text>
+<text x="928" y="479" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Set Helm tag on main</text>
+<rect x="1064" y="422" width="180" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="1154" y="457" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Argo CD → EKS</text>
+<text x="1154" y="479" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Staging or production</text>
+<rect x="36" y="588" width="200" height="60" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="136" y="624" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Manual dispatch</text>
+<rect x="286" y="565" width="720" height="106" rx="4" fill="#e8f5f1" stroke="#087466"/>
+<text x="646" y="596" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Run selected workflow</text>
+<text x="646" y="618" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Tests / SecOps, Release Please, GitOps update, investigator, or stale cleanup</text>
+<text x="646" y="637" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Image build → development image in Docker Hub</text>
+<text x="646" y="656" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Terraform → plan, or apply / destroy through production-infra</text>
+<rect x="36" y="708" width="200" height="60" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="136" y="744" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Nightly schedule</text>
+<rect x="286" y="708" width="350" height="60" rx="4" fill="#e8f5f1" stroke="#087466"/>
+<text x="461" y="744" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Label or close stale issues and PRs</text>
+<text x="265" y="191" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Merge to main</text>
+<text x="921" y="156" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Run Tests fails / times out</text>
+<text x="364" y="519" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Service changes → staging</text>
+</svg>

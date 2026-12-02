@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1042" viewBox="0 0 1280 1042" role="img" aria-labelledby="title description" font-family="Liberation Sans, Arial, sans-serif">
+<title id="title">GitOps deployment on EKS</title>
+<desc id="description">From an image version to a committed Helm update and Argo CD reconciliation</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2.5 5Z" fill="#536984"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="1042" rx="0" fill="#ffffff" stroke="none"/>
+<text x="36" y="57" font-size="34" fill="#14243c" font-weight="700" text-anchor="start" letter-spacing="0">GitOps deployment on EKS</text>
+<polyline points="211,170 211,193 565,193 565,213" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1069,170 1069,193 715,193 715,213" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,289 640,328" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,416 640,451" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="795,495 928,495" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,539 640,581" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,657 640,700" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,794 640,824 201,824 201,853" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="640,794 640,853" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="201,943 201,975 1081,975 1081,943" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="825,898 918,898" fill="none" stroke="#536984" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="36" y="96" width="350" height="74" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="211" y="130" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Build job dispatch</text>
+<text x="211" y="152" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">After the Docker Hub push</text>
+<rect x="894" y="96" width="350" height="74" rx="16" fill="#eaf3fd" stroke="#315b86"/>
+<text x="1069" y="130" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Direct manual dispatch</text>
+<text x="1069" y="152" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Select the GitOps workflow</text>
+<rect x="455" y="213" width="370" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="248" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Receive deployment inputs</text>
+<text x="640" y="270" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Service · image version · environment</text>
+<rect x="455" y="328" width="370" height="88" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="359" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Update the matching Helm tag</text>
+<text x="640" y="381" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Serialize runs per service and environment</text>
+<text x="640" y="400" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Migrator tag lives in the Go API chart</text>
+<polygon points="640,451 795,495 640,539 485,495" fill="#fffbec" stroke="#78623b"/>
+<text x="640" y="501" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Git diff?</text>
+<rect x="928" y="452" width="316" height="86" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="1086" y="482" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">No GitOps commit</text>
+<text x="1086" y="504" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Same tag or missing marker</text>
+<text x="1086" y="523" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Development has no tag marker</text>
+<rect x="455" y="581" width="370" height="76" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="616" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Commit and push to main</text>
+<text x="640" y="638" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Rebase and retry · [skip ci]</text>
+<rect x="455" y="700" width="370" height="94" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="725" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Argo CD reconciles main</text>
+<text x="640" y="747" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Staging and production ApplicationSets</text>
+<text x="640" y="766" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Base Helm values + environment overlay</text>
+<text x="640" y="785" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Auto-sync · prune · self-heal</text>
+<rect x="36" y="853" width="330" height="90" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="201" y="885" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Go API PreSync</text>
+<text x="201" y="907" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Migration Secret → migration Job</text>
+<text x="201" y="926" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Go API sync waits for Job success</text>
+<rect x="455" y="853" width="370" height="90" rx="4" fill="#edf0fc" stroke="#4b51a8"/>
+<text x="640" y="885" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Other Applications sync</text>
+<text x="640" y="907" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">PostgreSQL, Node, React, load generator</text>
+<text x="640" y="926" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Independent automated reconciliation</text>
+<rect x="918" y="853" width="326" height="90" rx="4" fill="#e9f1f8" stroke="#335e81"/>
+<text x="1081" y="895" font-size="19" fill="#14243c" font-weight="700" text-anchor="middle" letter-spacing="0">Workloads roll out on EKS</text>
+<text x="1081" y="917" font-size="15" fill="#475a72" font-weight="400" text-anchor="middle" letter-spacing="0">Pods pull images from Docker Hub</text>
+<text x="861" y="484" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">No</text>
+<text x="665" y="564" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">Yes</text>
+<text x="422" y="814" font-size="13" fill="#475a72" font-weight="700" text-anchor="middle" letter-spacing="0">If Go API needs sync</text>
+<text x="36" y="1011" font-size="15" fill="#475a72" font-weight="400" text-anchor="start" letter-spacing="0">Root Application bootstrap is a separate cluster setup step. Application wave annotations express intended order.</text>
+</svg>
