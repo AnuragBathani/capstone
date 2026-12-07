@@ -1,42 +1,38 @@
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 50, "rankSpacing": 65}, "themeVariables": {"fontSize": "18px", "fontFamily": "Arial", "background": "#FFFFFF", "primaryColor": "#FFFFFF", "primaryTextColor": "#0F172A", "lineColor": "#64748B", "textColor": "#0F172A", "clusterBkg": "#FFFFFF", "clusterBorder": "#CBD5E1", "edgeLabelBackground": "#FFFFFF"}}}%%
+%% Generated from diagram_specs.py.
+%% Terraform infrastructure
 flowchart TB
-    subgraph TRIGGERS["Infrastructure triggers"]
-        direction LR
-        PR["Pull request<br/>Terraform paths"]
-        MAIN["Push to main<br/>Terraform paths"]
-        MANUAL["Manual dispatch<br/>plan / apply / destroy"]
-    end
-
-    VALIDATE["Credential-free validation<br/>terraform fmt<br/>init without backend<br/>terraform validate"]
-
-    PLAN["Terraform plan<br/>PR · main push · manual plan"]
-    STATE[("Encrypted S3 state<br/>DynamoDB locking")]
-    SUMMARY["Publish plan<br/>to job summary"]
-
-    ENV["production-infra environment<br/>Manual apply / destroy only"]
-    ACTION["terraform apply<br/>or terraform destroy"]
-    AWS[("AWS VPC + EKS<br/>infrastructure")]
-
-    PR --> VALIDATE
-    MAIN --> VALIDATE
-    MANUAL --> VALIDATE
-
-    VALIDATE -->|"PR / push / manual plan"| PLAN
-    PLAN --> STATE
-    PLAN --> SUMMARY
-
-    VALIDATE -->|"manual apply / destroy"| ENV
-    ENV --> ACTION --> AWS
-    ACTION --> STATE
-
-    NOTE["No automatic apply on merge<br/>CI does not run kubectl"]
-
-    classDef event fill:#EFF6FF,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px;
-    classDef infra fill:#FAF5FF,stroke:#A855F7,color:#6B21A8,stroke-width:2px;
-    classDef output fill:#F8FAFC,stroke:#94A3B8,color:#334155,stroke-width:2px;
-    classDef control fill:#FFFBEB,stroke:#F59E0B,color:#92400E,stroke-width:2px;
-
-    class PR,MAIN,MANUAL event;
-    class VALIDATE,PLAN,ACTION infra;
-    class STATE,SUMMARY,AWS output;
-    class ENV,NOTE control;
+    pr["Pull request<br/>Terraform files or its workflow change"]:::event
+    main["Push to main<br/>Changes under infra/terraform"]:::event
+    manual["Manual dispatch<br/>Choose plan, apply, or destroy"]:::event
+    validate["Validate without AWS credentials<br/>fmt -check → init -backend=false → validate"]:::infra
+    valid{"Validation passed?"}:::decision
+    halt["Stop after validation failure"]:::stop
+    route{"Manual apply or destroy?"}:::decision
+    plan["Terraform plan<br/>Configure AWS credentials and init backend<br/>Use production.tfvars"]:::infra
+    state["Shared Terraform backend<br/>Encrypted S3 state · DynamoDB lock"]:::output
+    gate["production-infra environment<br/>Apply or destroy proceeds after configured<br/>GitHub protection rules are satisfied."]:::infra
+    summary["Publish plan excerpt<br/>GitHub Actions job summary"]:::output
+    apply["Apply or destroy<br/>Configure AWS and init the same backend<br/>VPC, EKS, Argo CD, and the AWS LB controller"]:::infra
+    pr --> validate
+    main --> validate
+    manual --> validate
+    validate --> valid
+    valid -->|"No"| halt
+    valid -->|"Yes"| route
+    route -->|"PR, main push, or manual plan"| plan
+    route -->|"Manual apply or destroy"| gate
+    plan --> summary
+    plan -.-> state
+    gate --> apply
+    apply -.-> state
+    %% The plan job publishes an excerpt. Apply creates its own plan when it runs.
+    %% A separate bootstrap module creates the remote state bucket and lock table.
+    classDef event fill:#eaf3fd,stroke:#315b86,color:#14243c;
+    classDef ci fill:#e8f5f1,stroke:#087466,color:#14243c;
+    classDef security fill:#fcf1df,stroke:#8b510c,color:#14243c;
+    classDef delivery fill:#edf0fc,stroke:#4b51a8,color:#14243c;
+    classDef infra fill:#f3edfa,stroke:#704f9d,color:#14243c;
+    classDef agent fill:#faedf5,stroke:#8d3a68,color:#14243c;
+    classDef output fill:#e9f1f8,stroke:#335e81,color:#14243c;
+    classDef stop fill:#fbecee,stroke:#a3383e,color:#14243c;
+    classDef decision fill:#fffbec,stroke:#78623b,color:#14243c;

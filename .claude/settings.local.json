@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(timeout 15 curl -sS -o /dev/null -w \"%{http_code}\\\\n\" https://api.github.com/rate_limit)",
+      "Bash(command -v devbox)",
+      "Bash(devbox version *)",
+      "Read(//tmp/**)",
+      "Bash(docker run *)",
+      "Bash(echo \"GATE_EXIT_CODE=$?  \\(1 = build blocked, as designed\\)\")",
+      "Bash(python3 -c ' *)",
+      "Bash(echo \"GATE_EXIT_WITH_IGNOREFILE=$?  \\(0 = gate passes, push proceeds\\)\")",
+      "Bash(echo \"DOCKERFILE_GATE_EXIT=$?\")",
+      "Bash(rm -rf .iac-scan-tmp)",
+      "Bash(python3 *)",
+      "Bash(mkdir *)",
+      "Bash(DOCKER_BUILDKIT=0 docker build -t act-runner-patched:22.04 /tmp/actimg)",
+      "Bash(docker ps *)",
+      "Bash(cd *)"
+    ]
+  }
+}

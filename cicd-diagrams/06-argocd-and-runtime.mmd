@@ -1,0 +1,35 @@
+%% Generated from diagram_specs.py.
+%% GitOps deployment on EKS
+flowchart TB
+    image["Build job dispatch<br/>After the Docker Hub push"]:::event
+    manual["Direct manual dispatch<br/>Select the GitOps workflow"]:::event
+    inputs["Receive deployment inputs<br/>Service · image version · environment"]:::delivery
+    update["Update the matching Helm tag<br/>Serialize runs per service and environment<br/>Migrator tag lives in the Go API chart"]:::delivery
+    changes{"Git diff?"}:::decision
+    unchanged["No GitOps commit<br/>Same tag or missing marker<br/>Development has no tag marker"]:::output
+    commit["Commit and push to main<br/>Rebase and retry · [skip ci]"]:::delivery
+    argo["Argo CD reconciles main<br/>Staging and production ApplicationSets<br/>Base Helm values + environment overlay<br/>Auto-sync · prune · self-heal"]:::delivery
+    pre_sync["Go API PreSync<br/>Migration Secret → migration Job<br/>Go API sync waits for Job success"]:::delivery
+    other_apps["Other Applications sync<br/>PostgreSQL, Node, React, load generator<br/>Independent automated reconciliation"]:::delivery
+    rollout["Workloads roll out on EKS<br/>Pods pull images from Docker Hub"]:::output
+    image --> inputs
+    manual --> inputs
+    inputs --> update
+    update --> changes
+    changes -->|"No"| unchanged
+    changes -->|"Yes"| commit
+    commit --> argo
+    argo -->|"If Go API needs sync"| pre_sync
+    argo --> other_apps
+    pre_sync --> rollout
+    other_apps --> rollout
+    %% Root Application bootstrap is a separate cluster setup step. Application wave annotations express intended order.
+    classDef event fill:#eaf3fd,stroke:#315b86,color:#14243c;
+    classDef ci fill:#e8f5f1,stroke:#087466,color:#14243c;
+    classDef security fill:#fcf1df,stroke:#8b510c,color:#14243c;
+    classDef delivery fill:#edf0fc,stroke:#4b51a8,color:#14243c;
+    classDef infra fill:#f3edfa,stroke:#704f9d,color:#14243c;
+    classDef agent fill:#faedf5,stroke:#8d3a68,color:#14243c;
+    classDef output fill:#e9f1f8,stroke:#335e81,color:#14243c;
+    classDef stop fill:#fbecee,stroke:#a3383e,color:#14243c;
+    classDef decision fill:#fffbec,stroke:#78623b,color:#14243c;
