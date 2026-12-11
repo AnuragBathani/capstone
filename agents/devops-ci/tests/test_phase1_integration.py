@@ -37,7 +37,6 @@ DIAGNOSIS = {
 def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
     tmp_path, monkeypatch
 ):
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-deepseek-key")
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
     github_requests = []
     comments = []
@@ -79,7 +78,7 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
                 },
             )
         if path.endswith("/actions/jobs/987/logs"):
-            return httpx.Response(200, text=GO_LOG)
+            return httpx.Response(200, text=GO_LOG + "Unexpected value: test-go-key\n")
         if path.endswith("/pulls/42/files"):
             return httpx.Response(
                 200,
@@ -108,12 +107,14 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
         raise AssertionError(f"Unexpected GitHub request: {request.method} {path}")
 
     deepseek_payloads = []
+    session_ids = []
 
     def deepseek_handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["Authorization"] == "Bearer test-go-key"
+        session_ids.append(request.headers["x-opencode-session"])
         payload = json.loads(request.content)
         deepseek_payloads.append(payload)
-        assert payload["model"] == "deepseek-flash"
-        assert payload["thinking"] == {"type": "disabled"}
+        assert payload["model"] == "deepseek-v4.1-flash"
         if len(deepseek_payloads) == 1:
             assert "tools" in payload
             return httpx.Response(
@@ -162,7 +163,7 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
         transport=httpx.MockTransport(github_handler),
     )
     deepseek = DeepSeekClient(
-        DeepSeekConfig(api_key="test-deepseek-key", max_retries=0),
+        DeepSeekConfig(api_key="test-go-key", max_retries=0),
         transport=httpx.MockTransport(deepseek_handler),
     )
     output = tmp_path / "output"
@@ -170,7 +171,9 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
     envelope = investigate_run(123, github, AgentPolicy(), output, deepseek)
 
     assert envelope.metadata.analysis_mode == "deepseek"
+    assert envelope.metadata.model == "deepseek-v4.1-flash"
     assert envelope.metadata.deepseek_calls == 2
+    assert len(session_ids) == 2 and session_ids[0] == session_ids[1]
     assert envelope.metadata.prompt_tokens == 30
     assert envelope.metadata.completion_tokens == 15
     assert envelope.metadata.pull_request == 42
@@ -183,7 +186,7 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
 
     serialized_payloads = json.dumps(deepseek_payloads)
     assert "test-github-token" not in serialized_payloads
-    assert "test-deepseek-key" not in serialized_payloads
+    assert "test-go-key" not in serialized_payloads
 
     first = publish_investigation(envelope, github)
     second = publish_investigation(envelope, github)

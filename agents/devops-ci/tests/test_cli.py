@@ -16,8 +16,8 @@ def test_cli_evaluates_fixtures(tmp_path):
     assert json.loads(output.read_text())["accuracy"] == 1.0
 
 
-def test_cli_preprocess_does_not_need_deepseek_key(tmp_path, monkeypatch):
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+def test_cli_preprocess_does_not_need_opencode_go_key(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
     log = tmp_path / "failure.log"
     log.write_text("main.go:10:2: undefined: MissingType\n")
     output = tmp_path / "evidence.json"

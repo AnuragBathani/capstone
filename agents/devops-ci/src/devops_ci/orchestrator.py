@@ -1,16 +1,16 @@
 """End-to-end failed-run collection, bounded DeepSeek reasoning, and validation."""
 
 import json
-import os
 import re
 import shutil
 import time
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from pydantic import ValidationError
 
-from devops_ci.deepseek import DeepSeekClient, DeepSeekError
+from devops_ci.deepseek import DeepSeekClient, DeepSeekConfig, DeepSeekError
 from devops_ci.evidence_validation import (
     EvidenceValidationError,
     validate_investigation,
@@ -189,8 +189,8 @@ def investigate_run(
                 changed_files = []
 
         secrets = [github.config.token]
-        if os.getenv("DEEPSEEK_API_KEY"):
-            secrets.append(os.environ["DEEPSEEK_API_KEY"])
+        if deepseek is not None:
+            secrets.append(deepseek.config.api_key)
 
         raw_directory.mkdir(parents=True, exist_ok=True)
         job_evidence = []
@@ -231,7 +231,7 @@ def investigate_run(
         elif deepseek is None:
             report = _fallback_report(bundle)
             analysis_mode = "deterministic_fallback"
-            provider_error = "DEEPSEEK_API_KEY is not configured"
+            provider_error = f"{DeepSeekConfig.API_KEY_ENV} is not configured"
         else:
             try:
                 report, analysis_mode = _deepseek_investigation(
@@ -299,10 +299,12 @@ def _deepseek_investigation(
     policy: AgentPolicy,
     usage: dict[str, int],
 ) -> tuple[Investigation, str]:
+    session_id = uuid4().hex
+
     def complete(messages, **kwargs):
         if usage["calls"] >= policy.investigation.max_deepseek_calls:
             raise DeepSeekError("DeepSeek call budget exhausted")
-        response = client.complete(messages, **kwargs)
+        response = client.complete(messages, session_id=session_id, **kwargs)
         usage["calls"] += 1
         usage["prompt"] += response.prompt_tokens
         usage["completion"] += response.completion_tokens

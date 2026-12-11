@@ -76,6 +76,9 @@ def test_deepseek_retries_retryable_response():
     )
     assert client.smoke_test() == {"status": "ok"}
     assert len(calls) == 2
+    assert (
+        calls[0].headers["x-opencode-session"] == calls[1].headers["x-opencode-session"]
+    )
     assert len(sleeps) == 1
 
 
@@ -149,7 +152,15 @@ def test_new_workflow_is_event_driven_and_sha_pinned():
     assert trigger["workflow_run"]["types"] == ["completed"]
     assert "pull_request_target" not in raw
     assert raw.count("secrets.GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN") == 2
-    assert "secrets.DEEPSEEK_API_KEY" in raw
+    investigate = next(
+        step
+        for step in data["jobs"]["investigate"]["steps"]
+        if step["name"] == "Investigate failed workflow"
+    )
+    assert (
+        investigate["env"]["OPENCODE_GO_API_KEY"]
+        == "${{ secrets.OPENCODE_GO_API_KEY }}"
+    )
     assert "secrets.GITHUB_TOKEN" not in raw
     for line in raw.splitlines():
         if "uses:" in line:

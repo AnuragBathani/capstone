@@ -1,4 +1,4 @@
-"""Bounded DeepSeek OpenAI-compatible client with tool-calling support."""
+"""OpenCode Go Chat Completions client for the DeepSeek investigator."""
 
 import json
 import os
@@ -7,34 +7,42 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
-from urllib.parse import urlsplit
+from uuid import uuid4
 
 import httpx
 
+from devops_ci import __version__
+
 
 class DeepSeekError(RuntimeError):
-    """A sanitized DeepSeek configuration, transport, or response error."""
+    """A sanitized OpenCode Go configuration, transport, or response error."""
 
 
 @dataclass(frozen=True)
 class DeepSeekConfig:
+    API_KEY_ENV: ClassVar[str] = "OPENCODE_GO_API_KEY"
+    BASE_URL_ENV: ClassVar[str] = "OPENCODE_GO_BASE_URL"
+    MODEL_ENV: ClassVar[str] = "OPENCODE_GO_MODEL"
+
     api_key: str
-    base_url: str = "https://api.deepseek.com"
-    model: str = "deepseek-flash"
+    base_url: str = "https://opencode.ai/inference/go/openai/v1"
+    model: str = "deepseek-v4.1-flash"
     timeout_seconds: float = 45.0
     max_retries: int = 2
 
     @classmethod
     def from_env(cls) -> "DeepSeekConfig":
-        api_key = os.getenv("DEEPSEEK_API_KEY", "").strip()
+        api_key = os.getenv(cls.API_KEY_ENV, "").strip()
         if not api_key:
-            raise DeepSeekError("DEEPSEEK_API_KEY is not configured")
+            raise DeepSeekError(f"{cls.API_KEY_ENV} is not configured")
         return cls(
             api_key=api_key,
-            base_url=os.getenv("DEEPSEEK_BASE_URL", cls.base_url).rstrip("/"),
-            model=os.getenv("DEEPSEEK_MODEL", cls.model),
-            timeout_seconds=float(os.getenv("DEEPSEEK_TIMEOUT_SECONDS", "45")),
-            max_retries=int(os.getenv("DEEPSEEK_MAX_RETRIES", "2")),
+            base_url=os.getenv(cls.BASE_URL_ENV, cls.base_url).rstrip("/"),
+            model=os.getenv(cls.MODEL_ENV, cls.model),
+            timeout_seconds=float(
+                os.getenv("OPENCODE_GO_TIMEOUT_SECONDS", str(cls.timeout_seconds))
+            ),
+            max_retries=int(os.getenv("OPENCODE_GO_MAX_RETRIES", str(cls.max_retries))),
         )
 
 
@@ -71,6 +79,8 @@ class DeepSeekClient:
         tools: list[dict[str, Any]] | None = None,
         json_mode: bool = False,
         max_tokens: int = 2_048,
+        *,
+        session_id: str | None = None,
     ) -> DeepSeekResponse:
         payload: dict[str, Any] = {
             "model": self.config.model,
@@ -79,9 +89,6 @@ class DeepSeekClient:
             "max_tokens": max_tokens,
             "stream": False,
         }
-        if urlsplit(self.config.base_url).hostname == "api.deepseek.com":
-            # Keep the tool-call and JSON protocol of the retired non-thinking model.
-            payload["thinking"] = {"type": "disabled"}
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
@@ -91,6 +98,8 @@ class DeepSeekClient:
         headers = {
             "Authorization": f"Bearer {self.config.api_key}",
             "Content-Type": "application/json",
+            "User-Agent": f"devops-ci-agent/{__version__}",
+            "x-opencode-session": session_id or uuid4().hex,
         }
         attempts = max(0, self.config.max_retries) + 1
 
@@ -110,7 +119,7 @@ class DeepSeekClient:
                     self._backoff(attempt)
                     continue
                 raise DeepSeekError(
-                    f"DeepSeek request failed: {type(exc).__name__}"
+                    f"OpenCode Go request failed: {type(exc).__name__}"
                 ) from exc
 
             if (
@@ -123,11 +132,11 @@ class DeepSeekClient:
             if response.status_code >= 400:
                 detail = response.text[:500].replace(self.config.api_key, "[REDACTED]")
                 raise DeepSeekError(
-                    f"DeepSeek returned HTTP {response.status_code}: {detail}"
+                    f"OpenCode Go returned HTTP {response.status_code}: {detail}"
                 )
             return self._parse_response(response)
 
-        raise DeepSeekError("DeepSeek request exhausted its retry budget")
+        raise DeepSeekError("OpenCode Go request exhausted its retry budget")
 
     def _parse_response(self, response: httpx.Response) -> DeepSeekResponse:
         try:
@@ -148,7 +157,7 @@ class DeepSeekClient:
                 tool_calls=tool_calls,
             )
         except (ValueError, KeyError, IndexError, TypeError) as exc:
-            raise DeepSeekError("DeepSeek returned an invalid response") from exc
+            raise DeepSeekError("OpenCode Go returned an invalid response") from exc
 
     def _backoff(self, attempt: int) -> None:
         self.sleeper((0.25 * (2**attempt)) + random.uniform(0, 0.1))
@@ -165,9 +174,11 @@ class DeepSeekClient:
         try:
             result = json.loads(response.content)
         except (ValueError, TypeError) as exc:
-            raise DeepSeekError("DeepSeek returned an invalid JSON response") from exc
+            raise DeepSeekError(
+                "OpenCode Go returned an invalid JSON response"
+            ) from exc
         if not isinstance(result, dict):
-            raise DeepSeekError("DeepSeek JSON response must be an object")
+            raise DeepSeekError("OpenCode Go JSON response must be an object")
         return result
 
     def smoke_test(self) -> dict[str, Any]:
@@ -177,5 +188,7 @@ class DeepSeekClient:
             'Return exactly {"status":"ok"}.',
         )
         if result.get("status") != "ok":
-            raise DeepSeekError("DeepSeek connectivity check returned unexpected JSON")
+            raise DeepSeekError(
+                "OpenCode Go connectivity check returned unexpected JSON"
+            )
         return result

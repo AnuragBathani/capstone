@@ -11,7 +11,7 @@ An evidence-first GitHub Actions failure investigator using deterministic parsin
 - Best-effort secret redaction and bounded head/tail log processing
 - Go, Jest, Pytest, and generic error extraction
 - Seven labeled parser fixtures
-- DeepSeek OpenAI-compatible JSON client using `deepseek-flash` in non-thinking mode
+- OpenCode Go Chat Completions client using DeepSeek V4.1 Flash (`deepseek-v4.1-flash`)
 
 ### Phase 1: automatic read-only investigation
 
@@ -61,7 +61,7 @@ Current verified results:
 - 7/7 parser fixtures passed
 - Investigation schema and read-only policy validated
 
-The end-to-end test uses real orchestration with mocked GitHub and DeepSeek HTTP APIs. It verifies log retrieval, redaction, a DeepSeek PR-diff tool request, diagnosis validation, raw-log deletion, and PR-comment create/update behavior without live credentials.
+The end-to-end test uses real orchestration with mocked GitHub and OpenCode Go HTTP APIs. It verifies log retrieval, redaction, a DeepSeek PR-diff tool request, diagnosis validation, raw-log deletion, and PR-comment create/update behavior without live credentials.
 
 ## Preprocess a local log without DeepSeek
 
@@ -73,12 +73,10 @@ The end-to-end test uses real orchestration with mocked GitHub and DeepSeek HTTP
 
 The output contains extracted errors and metadata, not the complete raw log. Redaction is defense in depth, not a guarantee; review data before sending it to an external provider.
 
-## Verify DeepSeek connectivity
+## Verify OpenCode Go connectivity
 
 ```bash
-export DEEPSEEK_API_KEY='your-key'
-export DEEPSEEK_MODEL='deepseek-flash'
-export DEEPSEEK_BASE_URL='https://api.deepseek.com'
+export OPENCODE_GO_API_KEY='your-opencode-go-key'
 
 .venv/bin/devops-ci check-config --require-api-key
 .venv/bin/devops-ci deepseek-smoke
@@ -93,7 +91,7 @@ Expected:
 }
 ```
 
-The smoke test sends only a synthetic prompt and may incur a small provider charge. Offline tests never call DeepSeek.
+The smoke test sends a synthetic prompt. The client defaults to `https://opencode.ai/inference/go/openai/v1/chat/completions` and sends a stable session ID across each investigation. If your workspace restricts model regions, enable **Global** in **Settings → Privacy** to use DeepSeek V4.1 Flash. [OpenCode Go documentation](https://opencode.ai/docs/console/go/)
 
 ## Investigate and publish a real failed run manually
 
@@ -102,7 +100,7 @@ Required environment:
 ```bash
 export GITHUB_REPOSITORY='AnuragBathani/capstone'
 export GH_TOKEN='a-token-with-actions-read-and-pr-write'
-export DEEPSEEK_API_KEY='your-key'
+export OPENCODE_GO_API_KEY='your-opencode-go-key'
 ```
 
 Investigate without publishing:
@@ -123,18 +121,18 @@ Publish or update the associated PR comment:
   --input agent-output/manual-123456789/investigation.json
 ```
 
-Without a DeepSeek key, `investigate` still produces a deterministic fallback report.
+Without an OpenCode Go key, `investigate` produces a deterministic fallback report.
 
 ## Enable automatic GitHub Actions investigation
 
 1. Merge `.github/workflows/agent-investigate.yaml` and `agents/devops-ci/` into the repository's default branch. `workflow_run` listeners must exist on the default branch.
-2. Add the `DEEPSEEK_API_KEY` Actions repository secret.
+2. Add your OpenCode Go key as the `OPENCODE_GO_API_KEY` Actions repository secret.
 3. Keep the workflow's explicit permissions restricted to `actions: read`, `contents: read`, `pull-requests: write`, and `issues: write`.
 4. For GitHub-only end-to-end validation, open **Actions → Run Tests → Run workflow**, set `simulate_agent_failure` to `true`, and run it. This emits a synthetic failure without editing application code.
 5. Confirm `Run Tests` finishes first, then `Agent Failure Investigator` starts automatically.
 6. Verify a report issue (or associated PR comment), a job summary, and a sanitized artifact appear. Use a deliberately failing test PR when you specifically want to validate PR comments.
 
-GitHub API calls use the `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` Actions secret, and DeepSeek uses `DEEPSEEK_API_KEY`. No local setup is needed.
+GitHub API calls use the `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` Actions secret. The workflow reads the OpenCode Go key from `${{ secrets.OPENCODE_GO_API_KEY }}`.
 
 See `docs/phase-1-verification.md` for a concrete safe test and acceptance checklist.
 
@@ -142,8 +140,8 @@ See `docs/phase-1-verification.md` for a concrete safe test and acceptance check
 
 - GitHub remains the system of record for original logs, runs, commits, comments, and issues.
 - Raw downloaded logs exist only temporarily and are deleted in `finally`.
-- DeepSeek receives only bounded, redacted evidence and approved tool observations.
-- DeepSeek is stateless from the application's perspective; conversation state exists only in runner memory.
+- OpenCode Go receives bounded, redacted evidence and approved tool observations.
+- The investigator keeps its conversation state in runner memory and uses a new OpenCode Go session ID for each investigation.
 - Artifacts contain validated reports and sanitized traces, not raw logs, complete prompts, environment variables, or credentials.
 - PR comments are updated using a failure-fingerprint marker instead of creating a comment per push.
 

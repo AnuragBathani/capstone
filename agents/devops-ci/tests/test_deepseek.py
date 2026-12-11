@@ -5,13 +5,20 @@ import pytest
 from devops_ci.deepseek import DeepSeekClient, DeepSeekConfig, DeepSeekError
 
 
-def test_deepseek_client_uses_json_mode_and_parses_response():
+def test_opencode_go_client_uses_json_mode_and_parses_response(monkeypatch):
+    monkeypatch.setenv("OPENCODE_GO_API_KEY", "test-key")
+    monkeypatch.delenv("OPENCODE_GO_BASE_URL", raising=False)
+    monkeypatch.delenv("OPENCODE_GO_MODEL", raising=False)
+
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url == "https://api.deepseek.com/chat/completions"
+        assert (
+            request.url == "https://opencode.ai/inference/go/openai/v1/chat/completions"
+        )
         assert request.headers["Authorization"] == "Bearer test-key"
+        assert request.headers["User-Agent"].startswith("devops-ci-agent/")
+        assert request.headers["x-opencode-session"]
         payload = json.loads(request.content)
-        assert payload["model"] == "deepseek-flash"
-        assert payload["thinking"] == {"type": "disabled"}
+        assert payload["model"] == "deepseek-v4.1-flash"
         assert payload["response_format"] == {"type": "json_object"}
         assert payload["temperature"] == 0
         return httpx.Response(
@@ -20,7 +27,7 @@ def test_deepseek_client_uses_json_mode_and_parses_response():
         )
 
     client = DeepSeekClient(
-        DeepSeekConfig(api_key="test-key"),
+        DeepSeekConfig.from_env(),
         transport=httpx.MockTransport(handler),
     )
 
