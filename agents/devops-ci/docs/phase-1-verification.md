@@ -17,18 +17,18 @@ A `workflow_run` listener becomes active from the default branch.
 
 ### Secrets
 
-Configure this repository secret under **Settings → Secrets and variables → Actions**:
+Configure these repository secrets under **Settings → Secrets and variables → Actions**.
 
 ```text
-DEEPSEEK_API_KEY
+OPENCODE_GO_API_KEY
 GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN
 ```
 
-The investigator uses:
+The workflow maps the repository secrets to these environment variables.
 
 ```yaml
 GH_TOKEN: ${{ secrets.GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN }}
-DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
 ```
 
 The GitHub token must be authorized for this repository. A fine-grained token needs **Actions: read**, **Contents: read**, **Issues: write**, and **Pull requests: write** (plus the automatically included metadata read permission). A classic token needs the corresponding repository access and SSO authorization where applicable.
@@ -58,9 +58,9 @@ After `Run Tests` reaches `completed/failure`:
 
 1. GitHub emits `workflow_run` with the failed run ID and attempt.
 2. **Agent Failure Investigator** starts automatically.
-3. It reads `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` and `DEEPSEEK_API_KEY` from the workflow environment.
+3. It reads `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` and `OPENCODE_GO_API_KEY` from the workflow environment.
 4. It downloads the failed validation job's logs through the GitHub API.
-5. It parses and redacts evidence, calls DeepSeek if needed, validates the report, and publishes it.
+5. It parses and redacts evidence, calls DeepSeek V4.1 Flash through OpenCode Go if needed, validates the report, and publishes it.
 
 No log artifact or manual copy/paste is required.
 
@@ -85,7 +85,7 @@ The report should contain:
 - `analysis_mode: deepseek` when DeepSeek succeeds
 - A statement that no code was changed
 
-If DeepSeek cannot be reached, the investigator still publishes a report with `analysis_mode: deterministic_fallback` and a provider/fallback explanation.
+If OpenCode Go cannot be reached, the investigator still publishes a report with `analysis_mode: deterministic_fallback` and a provider/fallback explanation.
 
 ### Workflow summary and artifact
 
@@ -128,4 +128,4 @@ Close the validation issue after the test if desired.
 
 ## Acceptance boundary
 
-A successful GitHub-only run validates the real trigger, GitHub API log retrieval, secrets, DeepSeek API, evidence processing, and publication. Record the human-confirmed diagnosis in `baseline-template.md`; synthetic validation does not measure real-world root-cause accuracy.
+A successful GitHub-only run validates the real trigger, GitHub API log retrieval, secrets, OpenCode Go API, evidence processing, and publication. Record the human-confirmed diagnosis in `baseline-template.md`. Synthetic validation does not measure real-world root-cause accuracy.

@@ -74,7 +74,7 @@ def run(argv: list[str] | None = None) -> int:
 
     commands.add_parser(
         "deepseek-smoke",
-        help="Send a synthetic JSON connectivity check; no repository data is sent",
+        help="Check OpenCode Go connectivity with a synthetic JSON prompt",
     )
 
     validate = commands.add_parser(
@@ -119,7 +119,7 @@ def run(argv: list[str] | None = None) -> int:
 
     if args.command == "check-config":
         policy = _policy(args.policy)
-        configured = bool(os.getenv("DEEPSEEK_API_KEY", "").strip())
+        configured = bool(os.getenv(DeepSeekConfig.API_KEY_ENV, "").strip())
         _print_json(
             {
                 "policy_valid": True,
@@ -127,15 +127,18 @@ def run(argv: list[str] | None = None) -> int:
                 "max_steps": policy.investigation.max_steps,
                 "max_deepseek_calls": policy.investigation.max_deepseek_calls,
                 "max_tool_calls": policy.investigation.max_tool_calls,
+                "provider": "opencode-go",
                 "deepseek_api_key_configured": configured,
                 "deepseek_base_url": os.getenv(
-                    "DEEPSEEK_BASE_URL", DeepSeekConfig.base_url
+                    DeepSeekConfig.BASE_URL_ENV, DeepSeekConfig.base_url
+                ).rstrip("/"),
+                "deepseek_model": os.getenv(
+                    DeepSeekConfig.MODEL_ENV, DeepSeekConfig.model
                 ),
-                "deepseek_model": os.getenv("DEEPSEEK_MODEL", DeepSeekConfig.model),
             }
         )
         if args.require_api_key and not configured:
-            print("DEEPSEEK_API_KEY is required", file=sys.stderr)
+            print("DeepSeek API key is required", file=sys.stderr)
             return 2
         return 0
 
@@ -154,7 +157,7 @@ def run(argv: list[str] | None = None) -> int:
     if args.command == "investigate":
         github = GitHubClient(GitHubConfig.from_env())
         deepseek = None
-        if os.getenv("DEEPSEEK_API_KEY", "").strip():
+        if os.getenv(DeepSeekConfig.API_KEY_ENV, "").strip():
             deepseek = DeepSeekClient(DeepSeekConfig.from_env())
         envelope = investigate_run(
             args.run_id,

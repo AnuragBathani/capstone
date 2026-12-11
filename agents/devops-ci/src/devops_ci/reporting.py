@@ -70,7 +70,7 @@ def render_markdown(envelope: InvestigationEnvelope) -> str:
             ]
         )
     if metadata.provider_error:
-        lines.extend([f"> DeepSeek fallback: {metadata.provider_error[:300]}", ""])
+        lines.extend([f"> Model fallback: {metadata.provider_error[:300]}", ""])
     lines.extend(
         [
             "---",
