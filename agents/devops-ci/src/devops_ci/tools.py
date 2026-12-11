@@ -96,21 +96,21 @@ class ReadOnlyTools:
             outcome = "success"
             detail = None
         except Exception as exc:  # noqa: BLE001 - model/tool boundary must fail closed.
-            result = json.dumps({"error": str(exc)[:300]})
+            error = Redactor(self.known_secrets).redact(str(exc)).text
+            result = json.dumps({"error": error[:300]})
             outcome = "error"
             detail = type(exc).__name__
 
-        redacted = Redactor(self.known_secrets).redact(result).text
         self.trace.append(
             ToolTraceEntry(
                 tool=name or "invalid",
                 arguments=arguments,
                 outcome=outcome,
-                returned_characters=len(redacted),
+                returned_characters=len(result),
                 detail=detail,
             )
         )
-        return redacted
+        return result
 
     def _dispatch(self, name: str, arguments: dict[str, Any]) -> str:
         if name == "get_pull_request_diff":
@@ -120,14 +120,19 @@ class ReadOnlyTools:
             if f"pr:{number}" in self.observations:
                 return self.observations[f"pr:{number}"]
             files = self.github.get_pull_request_files(number)
+            redactor = Redactor(self.known_secrets)
             patches = []
             size = 0
             for item in files:
-                patch = item.get("patch", "")
                 record = {
-                    "filename": item.get("filename"),
-                    "status": item.get("status"),
-                    "patch": patch,
+                    field: redactor.redact(value).text
+                    if isinstance(value, str)
+                    else value
+                    for field, value in (
+                        ("filename", item.get("filename")),
+                        ("status", item.get("status")),
+                        ("patch", item.get("patch", "")),
+                    )
                 }
                 encoded = json.dumps(record)
                 if (
@@ -137,9 +142,7 @@ class ReadOnlyTools:
                     break
                 patches.append(record)
                 size += len(encoded)
-            result = (
-                Redactor(self.known_secrets).redact(json.dumps({"files": patches})).text
-            )
+            result = json.dumps({"files": patches})
             self.observations[f"pr:{number}"] = result
             return result
 

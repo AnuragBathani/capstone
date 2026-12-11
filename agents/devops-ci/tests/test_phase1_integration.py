@@ -13,6 +13,10 @@ FAIL    api-golang/test [build failed]
 Error: Process completed with exit code 1.
 """
 
+PR_PATCH_EXCERPT = (
+    '+func getUser() {\n+    response := UserResponse{}\n+    fmt.Println("user")'
+)
+
 DIAGNOSIS = {
     "category": "application_code",
     "service": "services/go/api-golang",
@@ -25,7 +29,7 @@ DIAGNOSIS = {
             "file": "services/go/api-golang/main.go",
             "line": 42,
         },
-        {"type": "pull_request_diff", "excerpt": "response := UserResponse{}"},
+        {"type": "pull_request_diff", "excerpt": PR_PATCH_EXCERPT},
     ],
     "suspected_files": ["services/go/api-golang/main.go"],
     "reproduction_command": "cd services/go/api-golang && task test",
@@ -86,7 +90,8 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
                     {
                         "filename": "services/go/api-golang/main.go",
                         "status": "modified",
-                        "patch": "+func getUser() {\n+    response := UserResponse{}\n+}",
+                        "patch": PR_PATCH_EXCERPT
+                        + '\n+    fmt.Println("test-go-key")\n+}',
                     }
                 ],
             )
@@ -144,10 +149,13 @@ def test_end_to_end_deepseek_tool_call_and_idempotent_pr_publication(
             )
         # The second response contains the final JSON directly after the tool observation.
         assert "tools" in payload
-        assert any(
-            message["role"] == "tool" and "UserResponse" in message["content"]
+        observation = next(
+            json.loads(message["content"])
             for message in payload["messages"]
+            if message["role"] == "tool"
         )
+        assert PR_PATCH_EXCERPT in observation["files"][0]["patch"]
+        assert "[REDACTED_KNOWN_SECRET]" in observation["files"][0]["patch"]
         return httpx.Response(
             200,
             json={
