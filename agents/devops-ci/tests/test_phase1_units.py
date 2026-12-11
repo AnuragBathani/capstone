@@ -151,17 +151,18 @@ def test_new_workflow_is_event_driven_and_sha_pinned():
     assert trigger["workflow_run"]["workflows"] == ["Run Tests"]
     assert trigger["workflow_run"]["types"] == ["completed"]
     assert "pull_request_target" not in raw
-    assert raw.count("secrets.GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN") == 2
-    investigate = next(
-        step
-        for step in data["jobs"]["investigate"]["steps"]
-        if step["name"] == "Investigate failed workflow"
-    )
-    assert (
-        investigate["env"]["OPENCODE_GO_API_KEY"]
-        == "${{ secrets.OPENCODE_GO_API_KEY }}"
-    )
-    assert "secrets.GITHUB_TOKEN" not in raw
+    assert data["permissions"] == {
+        "actions": "read",
+        "contents": "read",
+        "issues": "write",
+        "pull-requests": "write",
+    }
+    steps = {step["name"]: step for step in data["jobs"]["investigate"]["steps"]}
+    assert steps["Investigate failed workflow"]["env"] == {
+        "GH_TOKEN": "${{ github.token }}",
+        "OPENCODE_GO_API_KEY": "${{ secrets.OPENCODE_GO_API_KEY }}",
+    }
+    assert steps["Publish investigation"]["env"] == {"GH_TOKEN": "${{ github.token }}"}
     for line in raw.splitlines():
         if "uses:" in line:
             assert len(line.split("@", 1)[1].split()[0]) == 40

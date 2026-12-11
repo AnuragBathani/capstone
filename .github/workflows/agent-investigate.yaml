@@ -58,7 +58,7 @@ jobs:
 
       - name: Investigate failed workflow
         env:
-          GH_TOKEN: ${{ secrets.GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
         run: >-
           devops-ci investigate
@@ -68,7 +68,7 @@ jobs:
 
       - name: Publish investigation
         env:
-          GH_TOKEN: ${{ secrets.GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: devops-ci publish --input "$OUTPUT_DIR/investigation.json"
 
       - name: Upload sanitized investigation

@@ -17,21 +17,16 @@ A `workflow_run` listener becomes active from the default branch.
 
 ### Secrets
 
-Configure these repository secrets under **Settings → Secrets and variables → Actions**.
+Configure `OPENCODE_GO_API_KEY` under **Settings → Secrets and variables → Actions**. GitHub Actions automatically issues the GitHub API token for the job.
 
-```text
-OPENCODE_GO_API_KEY
-GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN
-```
-
-The workflow maps the repository secrets to these environment variables.
+The workflow maps the credentials to these environment variables.
 
 ```yaml
-GH_TOKEN: ${{ secrets.GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN }}
+GH_TOKEN: ${{ github.token }}
 OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
 ```
 
-The GitHub token must be authorized for this repository. A fine-grained token needs **Actions: read**, **Contents: read**, **Issues: write**, and **Pull requests: write** (plus the automatically included metadata read permission). A classic token needs the corresponding repository access and SSO authorization where applicable.
+The workflow grants its GitHub token **Actions: read**, **Contents: read**, **Issues: write**, and **Pull requests: write**.
 
 ## 2. Generate a safe failed run from the GitHub UI
 
@@ -58,7 +53,7 @@ After `Run Tests` reaches `completed/failure`:
 
 1. GitHub emits `workflow_run` with the failed run ID and attempt.
 2. **Agent Failure Investigator** starts automatically.
-3. It reads `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` and `OPENCODE_GO_API_KEY` from the workflow environment.
+3. It reads the automatic `GITHUB_TOKEN` as `GH_TOKEN` and the OpenCode Go key as `OPENCODE_GO_API_KEY`.
 4. It downloads the failed validation job's logs through the GitHub API.
 5. It parses and redacts evidence, calls DeepSeek V4.1 Flash through OpenCode Go if needed, validates the report, and publishes it.
 

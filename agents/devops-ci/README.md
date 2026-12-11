@@ -132,7 +132,7 @@ Without an OpenCode Go key, `investigate` produces a deterministic fallback repo
 5. Confirm `Run Tests` finishes first, then `Agent Failure Investigator` starts automatically.
 6. Verify a report issue (or associated PR comment), a job summary, and a sanitized artifact appear. Use a deliberately failing test PR when you specifically want to validate PR comments.
 
-GitHub API calls use the `GHA_CAPSTONE_PERSONAL_ACCESS_TOKEN` Actions secret. The workflow reads the OpenCode Go key from `${{ secrets.OPENCODE_GO_API_KEY }}`.
+GitHub API calls in Actions use the job's automatic `GITHUB_TOKEN` via `${{ github.token }}`. The workflow reads the OpenCode Go key from `${{ secrets.OPENCODE_GO_API_KEY }}`. Local CLI runs use the GitHub token you supply through `GH_TOKEN`.
 
 See `docs/phase-1-verification.md` for a concrete safe test and acceptance checklist.
 

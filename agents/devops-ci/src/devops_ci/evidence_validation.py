@@ -41,13 +41,21 @@ def validate_investigation(
         if not _known_file(path, known_files):
             raise EvidenceValidationError(f"Unsupported file claim: {path}")
 
-    searchable = "\n".join(
+    searchable = (
         [job.redacted_log_tail for job in bundle.jobs]
-        + [json.dumps(value, sort_keys=True) for value in observations.values()]
         + [error.excerpt for job in bundle.jobs for error in job.log.errors]
+        + list(observations.values())
     )
+    for key, observation in observations.items():
+        if key.startswith("pr:"):
+            searchable.extend(
+                record["patch"]
+                for record in json.loads(observation)["files"]
+                if isinstance(record["patch"], str)
+            )
     for item in report.evidence:
-        if item.excerpt.strip() not in searchable:
+        excerpt = item.excerpt.strip()
+        if not excerpt or not any(excerpt in source for source in searchable):
             raise EvidenceValidationError(
                 f"Evidence excerpt was not found in collected data: {item.excerpt[:120]}"
             )
