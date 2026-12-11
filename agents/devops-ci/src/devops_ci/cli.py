@@ -138,7 +138,7 @@ def run(argv: list[str] | None = None) -> int:
             }
         )
         if args.require_api_key and not configured:
-            print(f"{DeepSeekConfig.API_KEY_ENV} is required", file=sys.stderr)
+            print("DeepSeek API key is required", file=sys.stderr)
             return 2
         return 0
 
